@@ -75,8 +75,8 @@ button.ghost{background:var(--yolk);color:#2b2116}
 .recap b{white-space:nowrap}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 #start .toast:empty{display:none}
-.hero{width:100%;max-width:560px;align-self:center;text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2vh}
-.logo{font:400 clamp(46px,13vw,84px)/1 'Lilita One',Fredoka,sans-serif;letter-spacing:2px;color:#fff;-webkit-text-stroke:3px #2b2116;paint-order:stroke fill;text-shadow:0 6px 0 #ffb703,0 9px 0 #2b2116}
+.hero{width:100%;max-width:560px;padding-bottom:6px;align-self:center;text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2vh}
+.logo{font:400 clamp(40px,11.5vw,84px)/1 'Lilita One',Fredoka,sans-serif;letter-spacing:1px;max-width:100%;color:#fff;-webkit-text-stroke:3px #2b2116;paint-order:stroke fill;text-shadow:0 6px 0 #ffb703,0 9px 0 #2b2116}
 .tagline{font:400 clamp(16px,4.4vw,22px) 'Lilita One',Fredoka,sans-serif;letter-spacing:5px;text-transform:uppercase;color:#2b2116;opacity:.85;margin-top:6px}
 .blurb{margin:2px 0 0;font-weight:800;color:#2b2116;opacity:.75;font-size:15px}
 .howto{font-weight:800;color:#2b2116;opacity:.85}.howto summary{cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:13px;list-style:none}.howto summary::before{content:'▸ '}.howto[open] summary::before{content:'▾ '}
@@ -87,6 +87,9 @@ button.big.alt{background:#fff;color:#2b2116}
 .dayno{font:400 15px 'Lilita One',Fredoka,sans-serif;letter-spacing:4px;color:#2b2116;opacity:.7;align-self:flex-start}
 #start .status{font-size:13px;padding:4px 10px;background:rgba(255,255,255,.6);border-width:2px;margin:0}
 body.home header{display:none}
+body.home main{flex:0 1 auto;overflow-x:hidden}
+body.home .eggzone{flex:1 1 auto;height:auto;min-height:190px}
+body{overflow:hidden}
 body.home main{padding-top:max(28px,env(safe-area-inset-top))}
 .hero .logo{padding-top:6px}
 .status{font-weight:800;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e9f8ff;border:2px solid #2b2116}
