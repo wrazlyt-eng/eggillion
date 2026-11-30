@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Eggillion</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
@@ -86,7 +86,9 @@ button.big{width:100%;font-size:24px;min-height:62px;letter-spacing:1px}
 button.big.alt{background:#fff;color:#2b2116}
 .dayno{font:400 15px 'Lilita One',Fredoka,sans-serif;letter-spacing:4px;color:#2b2116;opacity:.7;align-self:flex-start}
 #start .status{font-size:13px;padding:4px 10px;background:rgba(255,255,255,.6);border-width:2px;margin:0}
-body.home header h1{visibility:hidden}
+body.home header{display:none}
+body.home main{padding-top:max(28px,env(safe-area-inset-top))}
+.hero .logo{padding-top:6px}
 .status{font-weight:800;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e9f8ff;border:2px solid #2b2116}
 .recap li span{display:flex;flex-direction:column;gap:2px;min-width:0}.recap .qq{color:var(--mute);font-size:13px;font-weight:700}.recap .aa{font-weight:800;font-size:17px;overflow-wrap:anywhere}.recap small{color:var(--mute);font-weight:700;font-size:13px}
 .recap b{font:400 20px 'Lilita One',Fredoka,sans-serif}
