@@ -514,6 +514,7 @@ function renderEnd(){const L=liveLog();const tot=L.reduce((a,l)=>a+l.pts,0);scor
   $('lbempty').textContent='No scores yet today.';$('lbempty').classList.toggle('hidden',!!rows.length)}
 
 setInterval(()=>{if(SB&&!$('end').classList.contains('hidden'))refresh().then(renderEnd)},30000);
+setInterval(()=>{if(SB&&!$('start').classList.contains('hidden'))refresh()},180000);
 function finish(){tab('res');document.body.classList.remove('home');document.body.classList.add('ending');$('play').classList.add('hidden');$('end').classList.remove('hidden');
   renderEnd()}
 function showToday(){const d=mine.days[today];if(!d)return begin(false);bonus=false;
