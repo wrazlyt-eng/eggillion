@@ -92,10 +92,9 @@ body.home .eggzone{flex:1 1 auto;height:auto;min-height:190px}
 body{overflow:hidden}
 html,body{height:var(--vh,100%)}
 /* keyboard open / short screen: shrink the egg so the card and input always fit */
-body.short .eggzone{height:clamp(70px,calc(var(--vh,600px)*.18),140px)!important;min-height:0!important;flex:none!important}
-body.short .chk{display:none}body.short .meter{transform:translateX(-50%) scale(.8)}
-body.short main{flex:1 1 auto!important;padding-top:10px}
-body.short #namecard .how{display:none}
+/* keyboard open: egg slides away cleanly (full size, not squished) so the card fits; comes back when the keyboard closes */
+body.kb .eggzone{display:none}
+body.kb main{flex:1 1 auto!important}
 body.home main{padding-top:max(28px,env(safe-area-inset-top))}
 .hero .logo{padding-top:6px}
 .status{font-weight:800;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e9f8ff;border:2px solid #2b2116}
@@ -434,8 +433,8 @@ const NOT_BARS=new Set('m&ms|m and ms,skittles,starburst,peanut m&ms,whoppers,mi
 BANK.forEach(q=>{const x=EXTRA[q.t.replace(/'/g,'')];if(!x)return;q.a=q.a.map((tier,ti)=>{let add=(x[ti]||'').split(',').map(a=>a.trim()).filter(Boolean);if(q.t==='Name a candy bar')add=add.filter(a=>!NOT_BARS.has(a));return add.length?tier+','+add.join(','):tier})});
 BANK.forEach(q=>q.id=pid(q));
 // Day 1 = launch day. Hand-picked days go in SCHED; other days are shuffled from the bank.
-(function(){const vv=window.visualViewport;function fit(){const h=Math.round(vv?vv.height:innerHeight);document.documentElement.style.setProperty('--vh',h+'px');document.body.classList.toggle('short',h<560);if(vv)window.scrollTo(0,0)}
-  (vv||window).addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout(()=>{fit();e.target.scrollIntoView({block:'center'})},300)});fit()})();
+(function(){const vv=window.visualViewport;function fit(){const h=Math.round(vv?vv.height:innerHeight);document.documentElement.style.setProperty('--vh',h+'px');const kb=!!(vv&&innerHeight-h>120)&&document.activeElement&&document.activeElement.tagName==='INPUT';document.body.classList.toggle('kb',kb);if(vv)window.scrollTo(0,0)}
+  (vv||window).addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout(fit,300)});document.addEventListener('focusout',()=>setTimeout(fit,100));fit()})();
 const DAY1='2026-11-30',DAYNUM=Math.round((Date.parse(today)-Date.parse(DAY1))/864e5)+1;
 const SCHED={'2026-11-30':['Name a food from Italy','Name a Taco Bell menu item','Name something deep fried at a state fair','Name a pasta shape',"Name a food that's green",'Name a candy bar']};
 function todays(){const s=SCHED[today];return s?s.map(t=>build(BANK.find(b=>b.t===t))):pick(today)}
