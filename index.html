@@ -89,7 +89,8 @@ button.ghost{background:var(--yolk);color:#2b2116}
 .board li.me{background:#fff3c4;border-radius:10px;padding-inline:6px}
 .chef{color:#2b2116!important}
 .toast{color:var(--mute);font-size:14px;margin:6px 0 0;min-height:20px;white-space:pre-line}
-.eggzone{flex:none;height:clamp(240px,48vh,640px);position:relative;overflow:hidden}
+.eggzone{flex:none;height:clamp(240px,48vh,640px);position:relative;overflow:hidden;transition:height .4s}
+.ending .eggzone{height:clamp(160px,28vh,380px)}
 .eggzone>svg{position:absolute;inset:0;width:100%;height:100%}
 .ck{stroke:#4a3826;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .5s}
 .ck.on{opacity:1}
@@ -103,10 +104,12 @@ button.ghost{background:var(--yolk);color:#2b2116}
 .hatch #R{transform:translate(220px,60px) rotate(14deg)}
 #chick{transition:transform .8s .35s cubic-bezier(.3,1.4,.5,1);transform:translateY(440px)}
 .hatch #chick{transform:translateY(0)}
+#peek{opacity:0;transition:opacity .25s}.holed #peek{opacity:1}.hatch #peek{opacity:0}
+#pk{transform:translateY(80px);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.pkup #pk{transform:translateY(0)}
 .meter{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#2b2116;color:#ffe08a;border-radius:99px;padding:4px 14px;font:400 16px 'Lilita One',Fredoka,sans-serif;white-space:nowrap;z-index:4}
 /* chickens */
 #flock{position:absolute;inset:0;pointer-events:none;z-index:3}
-.chk{position:absolute;width:calc(var(--s)*min(1px,.2vw));transform:translateX(var(--dx,0px)) scaleX(var(--f,1));transition:transform .75s cubic-bezier(.3,.7,.4,1)}
+.chk{position:absolute;width:calc(var(--s)*min(1px,.17vw));margin-left:calc(var(--s)*min(1px,.17vw)*-.5);transform:translateX(var(--dx,0px)) scaleX(var(--f,1));transition:transform .75s cubic-bezier(.3,.7,.4,1)}
 .chk svg{display:block;width:100%;height:auto;overflow:visible}
 .chk .hd{transform-box:fill-box;transform-origin:15% 95%;animation:peck 3.4s infinite}
 @keyframes peck{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(38deg)}84%{transform:rotate(10deg)}90%{transform:rotate(38deg)}}
@@ -163,7 +166,7 @@ button.ghost{background:var(--yolk);color:#2b2116}
     <h2 id="etitle"></h2>
     <div class="bigscore"><b id="etot">0</b><span>/ 600 pts</span></div>
     <p class="how esub" id="esub"></p>
-    <div class="btns"><button id="share">Share my score</button></div>
+    <div class="btns"><button id="share">Click to copy score</button></div>
     <h3 class="sec">Your answers</h3>
     <ul class="recap" id="recap"></ul>
     <div id="board" class="board hidden"><h3>Today's leaderboard</h3><ol id="lb"></ol></div>
@@ -217,6 +220,12 @@ button.ghost{background:var(--yolk);color:#2b2116}
     <use href="#shell" id="whole"/>
     <g id="L" clip-path="url(#cl)"><use href="#shell"/></g>
     <g id="R" clip-path="url(#cr)"><use href="#shell"/></g>
+    <g id="peek">
+      <clipPath id="hole"><path d="M446 112 L462 86 L478 102 L496 78 L514 100 L534 82 L554 108 L548 136 L526 150 L500 142 L476 152 L452 138Z"/></clipPath>
+      <g clip-path="url(#hole)"><rect x="430" y="70" width="140" height="100" fill="#3a2a1a"/>
+        <g id="pk"><circle cx="500" cy="138" r="46" fill="#ffd23f"/><circle cx="483" cy="124" r="7" fill="#2b2116"/><circle cx="517" cy="124" r="7" fill="#2b2116"/><circle cx="485" cy="121" r="2.2" fill="#fff"/><circle cx="519" cy="121" r="2.2" fill="#fff"/><path d="M491 134 L509 134 L500 146Z" fill="#f77f00"/></g></g>
+      <path d="M446 112 L462 86 L478 102 L496 78 L514 100 L534 82 L554 108 L548 136 L526 150 L500 142 L476 152 L452 138Z" fill="none" stroke="#4a3826" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </g>
   </g>
   <g id="nest"><path d="M90 455 Q500 395 910 455 L930 500 H70Z" fill="#b5762f"/>
     <path d="M90 460 Q300 430 520 448 M150 480 Q420 440 700 470 M300 470 Q600 430 900 462 M110 492 Q500 455 890 490" fill="none" stroke="#e0a64e" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
@@ -306,7 +315,7 @@ const cks=[...document.querySelectorAll('.ck')];
 const TCOL=['#8d99ae','#4ea8de','#f4a261','#9b5de5','#ffb703','#e63946'];
 const STAGES=[['🥚','Fresh'],['🥚','Wiggle'],['🪺','Hairline'],['🐣','Pip'],['🐣','Zip'],['🐥','Hatch!']];
 // chickens: [left %, bottom %, size, facing]
-const HENS=[[8,2,105,1],[19,0,80,1],[27,10,64,1],[69,9,66,-1],[79,1,100,-1],[90,6,78,-1]];
+const HENS=[[16,3,92,1],[28,7,66,1],[72,7,66,-1],[84,3,92,-1]];
 const henSVG=(d,col)=>`<svg viewBox="0 0 110 100"><g class="bod">
 <g class="lg"><path d="M46 74 L43 93 M43 93 l-7 3 M43 93 l6 2" stroke="#f08c00" stroke-width="4" stroke-linecap="round" fill="none"/></g>
 <g class="lg"><path d="M60 74 L62 93 M62 93 l-6 3 M62 93 l7 2" stroke="#f08c00" stroke-width="4" stroke-linecap="round" fill="none"/></g>
@@ -332,7 +341,7 @@ function crack(power){const frac=Math.min(1,score/MAX);const n=Math.round(frac*(
   const st=Math.min(5,Math.floor(frac*5+1e-9));$('fill').style.height=(frac*100)+'%';
   [...$('stages').children].forEach((sp,k)=>sp.classList.toggle('on',k===st));
   $('meter').textContent=`${STAGES[st][0]} ${STAGES[st][1]} · ${Math.round(frac*100)}%`;
-  if(power==null)return;const e=$('eggall');e.style.setProperty('--w',(0.4+power*2.6)+'deg');e.classList.remove('wob');void e.getBoundingClientRect();e.classList.add('wob');if(power>0)scatter(power)}
+  if(power==null)return;const e=$('eggall');e.style.setProperty('--w',(0.4+power*2.6)+'deg');e.classList.remove('wob');void e.getBoundingClientRect();e.classList.add('wob');if(power>0){scatter(power);const z=$('zone');z.classList.add('holed','pkup');clearTimeout(crack.t);crack.t=setTimeout(()=>z.classList.remove('pkup'),1300)}}
 
 // ---------- live player data (Supabase) ----------
 const pid=q=>q.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
@@ -376,7 +385,7 @@ refresh();
 
 // ---------- game flow ----------
 function begin(isBonus){bonus=false;qs=todays();i=0;score=0;log=[];
-  $('zone').classList.remove('hatch');hens.forEach(h=>h.classList.remove('party'));crack();$('score').textContent='0 pts';
+  $('zone').classList.remove('hatch','holed','pkup');hens.forEach(h=>h.classList.remove('party'));crack();$('score').textContent='0 pts';
   $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');show()}
 
 function show(){const q=qs[i];done=false;checking=false;
@@ -419,11 +428,11 @@ function renderEnd(){const L=liveLog();const tot=L.reduce((a,l)=>a+l.pts,0);scor
   $('board').classList.toggle('hidden',!rows.length)}
 
 setInterval(()=>{if(SB&&!$('end').classList.contains('hidden'))refresh().then(renderEnd)},30000);
-function finish(){$('play').classList.add('hidden');$('end').classList.remove('hidden');
+function finish(){document.body.classList.add('ending');$('play').classList.add('hidden');$('end').classList.remove('hidden');
   renderEnd()}
 function showToday(){const d=mine.days[today];if(!d)return begin(false);bonus=false;
   log=arr(d.a).filter(e=>Array.isArray(e)&&bankQ(e[0])).map(e=>({q:bankQ(e[0]),key:e[1],raw:e[2],bankT:typeof e[3]==='number'?e[3]:4,pts:0,name:''}));
-  $('start').classList.add('hidden');$('play').classList.add('hidden');$('end').classList.remove('hidden');renderEnd()}
+  document.body.classList.add('ending');$('start').classList.add('hidden');$('play').classList.add('hidden');$('end').classList.remove('hidden');renderEnd()}
 
 function needName(next){if(me.name||!SB)return next();$('start').classList.add('hidden');$('namecard').classList.remove('hidden');$('nick').focus();
   $('nf').onsubmit=e=>{e.preventDefault();const v=$('nick').value.trim().slice(0,20);if(!v)return $('nick').focus();me.name=v;store.set('egg-me',me);$('namecard').classList.add('hidden');next()}}
