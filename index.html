@@ -79,7 +79,7 @@ button.ghost{background:var(--yolk);color:#2b2116}
 .recap li span{display:flex;flex-direction:column}.recap small{color:var(--mute);font-weight:700}
 .board{margin:12px 0 16px;padding:12px 14px;border:3px solid #2b2116;border-radius:16px;background:#f2fbff}
 .board h3{font:400 22px 'Lilita One',Fredoka,sans-serif;margin:0 0 6px}
-.board ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.board ol{margin:0;padding:0;max-height:320px;overflow-y:auto;list-style:none;counter-reset:r}
 .board li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed #cfe6f2;font-weight:800}
 .board li::before{content:counter(r);width:26px;height:26px;border-radius:50%;background:#ffb703;border:2px solid #2b2116;display:grid;place-items:center;font-size:13px;flex:none}
 .board li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board li b{white-space:nowrap}
@@ -160,7 +160,7 @@ button.ghost{background:var(--yolk);color:#2b2116}
     <h2 id="etitle"></h2>
     <p class="how" id="esub"></p>
     <ul class="recap" id="recap"></ul>
-    <div id="board" class="board hidden"><h3>Today's coop</h3><ol id="lb"></ol></div>
+    <div id="board" class="board hidden"><h3>Today's leaderboard</h3><ol id="lb"></ol></div>
     <div class="btns"><button id="share">Copy result</button><button class="ghost" id="again">Bonus egg</button></div>
     <p class="toast" id="copied"></p>
   </section>
@@ -377,7 +377,7 @@ function renderEnd(){const L=liveLog();const tot=L.reduce((a,l)=>a+l.pts,0);scor
   if(!live||bonus){$('board').classList.add('hidden');return}
   const by={};for(const r of board){if(typeof r.prompt!=='string'||typeof r.answer_key!=='string')continue;const o=by[r.player]||(by[r.player]={name:r.player_name,s:0,seen:new Set()});
     const k=r.prompt+'|'+r.answer_key;if(o.seen.has(r.prompt))continue;o.seen.add(r.prompt);o.s+=TIERS[liveTier(r.prompt,r.answer_key,Math.max(0,Math.min(5,r.bank_tier|0))).t][0]}
-  const rows=Object.entries(by).map(([id,o])=>({id,name:o.name,s:o.s})).sort((a,b)=>b.s-a.s);const top=rows.slice(0,10);
+  const rows=Object.entries(by).map(([id,o])=>({id,name:o.name,s:o.s})).sort((a,b)=>b.s-a.s);const top=rows;
   const ol=$('lb');ol.innerHTML='';top.forEach(r=>{const li=document.createElement('li');if(r.id===me.id)li.className='me';const sp=document.createElement('span');sp.textContent=(r.name||'Someone')+(r.id===me.id?' (you)':'');const b=document.createElement('b');b.textContent=r.s+' pts'+(r.s>=MAX*HATCH?' 🐣':' 🥚');li.append(sp,b);ol.append(li)});
   $('board').classList.toggle('hidden',!rows.length)}
 
