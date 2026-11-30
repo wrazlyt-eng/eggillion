@@ -90,11 +90,8 @@ body.home header{display:none}
 body.home main{flex:0 1 auto;overflow-x:hidden}
 body.home .eggzone{flex:1 1 auto;height:auto;min-height:190px}
 body{overflow:hidden}
-html,body{height:var(--vh,100%)}
 /* keyboard open / short screen: shrink the egg so the card and input always fit */
-/* keyboard open: egg slides away cleanly (full size, not squished) so the card fits; comes back when the keyboard closes */
-body.kb .eggzone{display:none}
-body.kb main{flex:1 1 auto!important}
+#namecard .how{display:none}#namecard .q{font-size:24px;margin:0 0 10px}#namecard{padding:14px 16px}
 body.home main{padding-top:max(28px,env(safe-area-inset-top))}
 .hero .logo{padding-top:6px}
 .status{font-weight:800;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e9f8ff;border:2px solid #2b2116}
@@ -185,9 +182,9 @@ button.tab{min-height:42px;font-size:17px;background:#fff;color:#2b2116;box-shad
   </section>
 
   <section id="namecard" class="card hidden">
-    <div class="q" style="margin-top:0">What should the coop call you?</div>
+    <div class="q" style="margin-top:0">Pick a nickname</div>
     <p class="how">This name shows on the leaderboard. You only pick it once on this device.</p>
-    <form id="nf" class="row"><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Your nickname"><button>Let's go</button></form>
+    <form id="nf" class="row"><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Shows on the leaderboard"><button>Let's go</button></form>
   </section>
 
   <section id="play" class="card hidden">
@@ -433,8 +430,6 @@ const NOT_BARS=new Set('m&ms|m and ms,skittles,starburst,peanut m&ms,whoppers,mi
 BANK.forEach(q=>{const x=EXTRA[q.t.replace(/'/g,'')];if(!x)return;q.a=q.a.map((tier,ti)=>{let add=(x[ti]||'').split(',').map(a=>a.trim()).filter(Boolean);if(q.t==='Name a candy bar')add=add.filter(a=>!NOT_BARS.has(a));return add.length?tier+','+add.join(','):tier})});
 BANK.forEach(q=>q.id=pid(q));
 // Day 1 = launch day. Hand-picked days go in SCHED; other days are shuffled from the bank.
-(function(){const vv=window.visualViewport;function fit(){const h=Math.round(vv?vv.height:innerHeight);document.documentElement.style.setProperty('--vh',h+'px');const ae=document.activeElement,kb=!!ae&&ae.tagName==='INPUT'&&!ae.disabled&&matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('kb',kb);if(vv)window.scrollTo(0,0)}
-  (vv||window).addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'){fit();setTimeout(fit,300)}});document.addEventListener('focusout',()=>setTimeout(fit,100));fit()})();
 const DAY1='2026-11-30',DAYNUM=Math.round((Date.parse(today)-Date.parse(DAY1))/864e5)+1;
 const SCHED={'2026-11-30':['Name a food from Italy','Name a Taco Bell menu item','Name something deep fried at a state fair','Name a pasta shape',"Name a food that's green",'Name a candy bar']};
 function todays(){const s=SCHED[today];return s?s.map(t=>build(BANK.find(b=>b.t===t))):pick(today)}
@@ -487,7 +482,7 @@ let checking=false;
 function miss(raw){const a=$('ans');$('miss').textContent=`🪹 "${raw}" isn't on the list. Try again!`;a.value='';a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');a.focus();flinch()}
 function answer(raw){if(done)return;const q=qs[i];if(raw==null)return settle(null,null);const hit=judge(q,raw);if(hit)return settle(raw,hit);miss(raw)}
 
-function settle(raw,hit){done=true;$('ans').blur();document.body.classList.remove('kb');clearInterval(tick);const q=qs[i];$('miss').textContent='';
+function settle(raw,hit){done=true;clearInterval(tick);const q=qs[i];$('miss').textContent='';
   $('ans').disabled=true;$('lock').disabled=true;$('f').classList.add('hidden');let pts=0,name,txt='',tier=null,key=null,pct=null;
   if(!hit){name='🪹 Time\'s up'}
   else{key=norm(hit[1]);record(q,key,raw,hit[0]);
