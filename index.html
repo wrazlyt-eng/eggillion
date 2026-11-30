@@ -437,8 +437,9 @@ if(mine.days[today]&&!arr(mine.days[today].a).every(e=>Array.isArray(e)&&TODAY_I
 const me=store.get('egg-me')||{id:uuid(),name:''};store.set('egg-me',me);
 const PCT=[.25,.10,.04,.015,.005];
 const pctTier=p=>{for(let k=0;k<5;k++)if(p>=PCT[k])return k;return 5};
-// blend starter ranking → real player share as more people answer that prompt
-function liveTier(p,k,bankT){const n=Math.max(1,TOT[p]||0),c=Math.min(n,Math.max(1,CNT[p]?.[k]||0)),w=Math.min(1,(n-1)/50);return{t:Math.round((1-w)*bankT+w*pctTier(c/n)),pct:Math.round(c/n*100),n}}
+// blend starter ranking → real player share as more people answer that prompt.
+// Player data counts 25% at ~50 players, 50% at ~100, and tops out at 70% (the hand-made tiers always count at least 30%).
+function liveTier(p,k,bankT){const n=Math.max(1,TOT[p]||0),c=Math.min(n,Math.max(1,CNT[p]?.[k]||0)),w=Math.min(.7,(n-1)/200);return{t:Math.round((1-w)*bankT+w*pctTier(c/n)),pct:Math.round(c/n*100),n}}
 function streak(){let n=0;const d=new Date();for(;;){const k=d.toLocaleDateString('en-CA');if(mine.days[k]){n++;d.setDate(d.getDate()-1)}else break}return n}
 async function loadCounts(){const [c,t]=await Promise.all([SB.from('prompt_counts').select('prompt,answer_key,players').limit(50000),SB.from('prompt_totals').select('prompt,players').limit(1000)]);
   if(c.error||t.error)throw c.error||t.error;CNT={};c.data.forEach(r=>{(CNT[r.prompt]||(CNT[r.prompt]={}))[r.answer_key]=r.players});TOT={};t.data.forEach(r=>{TOT[r.prompt]=r.players})}
