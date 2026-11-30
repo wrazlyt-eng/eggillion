@@ -70,14 +70,17 @@ button.ghost{background:var(--yolk);color:#2b2116}
 .how{font-size:15px;color:var(--mute);margin:0 0 8px}.how b{color:var(--ink)}
 .tiers{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px;margin:8px 0 14px}
 .end h2{font:400 clamp(32px,6vw,46px)/1.05 'Lilita One',Fredoka,sans-serif;margin:0 0 4px}
-.recap{list-style:none;padding:0;margin:10px 0}
-.recap li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.recap{list-style:none;padding:0;margin:6px 0 16px;display:grid;gap:8px}
+.recap li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:2px solid #2b2116;border-radius:14px;background:#fffdf6;font-size:16px;line-height:1.25}
 .recap b{white-space:nowrap}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 #start .status{display:none}#start .toast:empty{display:none}#start .btns{margin:0}
 .status{font-weight:800;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e9f8ff;border:2px solid #2b2116}
-.recap li span{display:flex;flex-direction:column}.recap small{color:var(--mute);font-weight:700}
-.board{margin:12px 0 16px;padding:12px 14px;border:3px solid #2b2116;border-radius:16px;background:#f2fbff}
+.recap li span{display:flex;flex-direction:column;gap:2px;min-width:0}.recap .qq{color:var(--mute);font-size:13px;font-weight:700}.recap .aa{font-weight:800;font-size:17px;overflow-wrap:anywhere}.recap small{color:var(--mute);font-weight:700;font-size:13px}
+.recap b{font:400 20px 'Lilita One',Fredoka,sans-serif}
+.bigscore{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}.bigscore b{font:400 52px/1 'Lilita One',Fredoka,sans-serif;color:#e63946;-webkit-text-stroke:1.5px #2b2116;paint-order:stroke fill}.bigscore span{font-weight:800;color:var(--mute)}
+.esub{margin:0 0 12px}.end .btns{margin:0 0 18px}.sec{font:400 22px 'Lilita One',Fredoka,sans-serif;margin:0 0 4px}
+.board{margin:0 0 4px;padding:12px 14px;border:3px solid #2b2116;border-radius:16px;background:#f2fbff}
 .board h3{font:400 22px 'Lilita One',Fredoka,sans-serif;margin:0 0 6px}
 .board ol{margin:0;padding:0;max-height:320px;overflow-y:auto;list-style:none;counter-reset:r}
 .board li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed #cfe6f2;font-weight:800}
@@ -137,7 +140,7 @@ button.ghost{background:var(--yolk);color:#2b2116}
     <div class="q" style="margin:0 0 12px">The best daily food quiz 🍳</div>
     <div class="tiers hidden" id="tierlist"></div>
     <p class="status" id="status">Connecting to the coop…</p>
-    <div class="btns"><button id="go">Crack today's egg</button><button class="ghost hidden" id="bonus0">Bonus egg</button></div>
+    <div class="btns"><button id="go">Crack today's egg</button></div>
     <p class="toast" id="already"></p>
   </section>
 
@@ -158,10 +161,12 @@ button.ghost{background:var(--yolk);color:#2b2116}
 
   <section id="end" class="card end hidden">
     <h2 id="etitle"></h2>
-    <p class="how" id="esub"></p>
+    <div class="bigscore"><b id="etot">0</b><span>/ 600 pts</span></div>
+    <p class="how esub" id="esub"></p>
+    <div class="btns"><button id="share">Share my score</button></div>
+    <h3 class="sec">Your answers</h3>
     <ul class="recap" id="recap"></ul>
     <div id="board" class="board hidden"><h3>Today's leaderboard</h3><ol id="lb"></ol></div>
-    <div class="btns"><button id="share">Copy result</button><button class="ghost" id="again">Bonus egg</button></div>
     <p class="toast" id="copied"></p>
   </section>
 </main>
@@ -229,6 +234,22 @@ button.ghost{background:var(--yolk);color:#2b2116}
 const TIERS=[[10,'Scrambled','🍳'],[25,'Over Easy','🥚'],[40,'Sunny Side Up','🪺'],[60,'Poached','🐣'],[80,'Golden Yolk','🐤'],[100,'One in an Eggillion','🐔']];
 // Each prompt: 6 tiers of answers (common → rare). "," separates answers, "|" separates spellings of the same answer.
 const BANK=[
+{t:'Name a food from Italy',a:['pizza,spaghetti,pasta,lasagna','fettuccine alfredo|alfredo,ravioli,meatball|spaghetti and meatballs,lasagne|lasagna,gelato,cannoli','risotto,tiramisu,gnocchi,calzone,chicken parmesan|chicken parm|parmigiana,bruschetta,carbonara|spaghetti carbonara,focaccia,prosciutto,panini|panino,minestrone','pesto,caprese|caprese salad,biscotti,panna cotta,osso buco,polenta,stromboli,salami,mortadella,tortellini,penne alla vodka|vodka sauce','arancini,cacio e pepe,amatriciana,saltimbocca,carpaccio,ciabatta,cacciatore|chicken cacciatore,zeppole,sfogliatella,pizzelle,affogato,limoncello,pappardelle,orecchiette,eggplant parmesan|eggplant parm','vitello tonnato,supplì|suppli,ribollita,porchetta,bottarga,panettone,pandoro,zabaglione,cotoletta,bucatini all amatriciana,pasta e fagioli|pasta fazool,tortellini en brodo,vincisgrassi,trofie,nduja,burrata,piadina,cicchetti,bistecca alla fiorentina,crostata']},
+{t:'Name a Taco Bell menu item',a:['crunchwrap|crunchwrap supreme,taco|crunchy taco,burrito,quesadilla','chalupa|chalupa supreme,doritos locos taco|doritos taco,cheesy gordita crunch|gordita,nachos|nachos supreme,baja blast|mountain dew baja blast','mexican pizza,bean burrito,soft taco,nacho fries,cinnamon twists|twists,beefy 5 layer burrito|5 layer burrito,quesarito,chicken quesadilla','nachos bellgrande|nachos bell grande,burrito supreme,cheesy roll up,chips and cheese|nacho cheese,crunchwrap slider,cantina bowl|power bowl,beefy melt burrito,grilled cheese burrito','enchirito,cinnabon delights,chicken chipotle melt,cheesy bean and rice burrito,black bean chalupa,spicy potato taco|potato taco,steak quesadilla,taco salad,cheesy fiesta potatoes|fiesta potatoes','volcano taco,double decker taco,beefy fritos burrito,xxl grilled stuft burrito|grilled stuft burrito,naked chicken chalupa,quesalupa,cool ranch doritos locos taco,seven layer burrito|7 layer burrito,crispy chicken wings,meximelt,gordita crunch,bellbeefer,chilito,taco bell breakfast crunchwrap|breakfast crunchwrap,freeze|baja blast freeze']},
+{t:'Name something deep fried at a state fair',a:['oreo|fried oreo|deep fried oreo,funnel cake,corn dog,twinkie|fried twinkie','french fries|fries,cheese curds,elephant ear,onion ring,fried pickle|pickle,candy bar|snickers|fried snickers','turkey leg,fried chicken,mozzarella stick|cheese stick,fried dough,doughnut|donut,ice cream|fried ice cream,blooming onion|bloomin onion','butter|fried butter,kool aid|fried kool aid,cookie dough,bacon,cheesecake,pb and j|peanut butter and jelly,mac and cheese|macaroni and cheese,brownie','coke|fried coke|coca cola,beer|fried beer,bubblegum|bubble gum,pop tart,reeses|peanut butter cup,cereal,lemonade,pizza,frog legs,alligator|gator','jello,margarita,cupcake,thanksgiving dinner,froot loops,starburst,gummy bears,avocado,salsa,pecan pie,cotton candy,cheetos,sushi,cookie,watermelon,pickled egg,tamale,rattlesnake']},
+{t:'Name a pasta shape',a:['spaghetti,penne,macaroni|elbow|elbow macaroni,fettuccine','rigatoni,linguine,lasagna|lasagne,bow tie|farfalle,ravioli,rotini|spiral','angel hair|capellini,shells|shell|conchiglie,ziti,tortellini,fusilli,orzo','gnocchi,egg noodle,manicotti,cavatappi,tagliatelle,pappardelle,ditalini,wheel|rotelle|wagon wheel','orecchiette,bucatini,campanelle,gemelli,radiatori,cannelloni,acini di pepe,stelline|star,vermicelli,paccheri','casarecce,trofie,strozzapreti,cappelletti,mafalde|mafaldine,lumache,anelletti,fregola,pici,garganelli,agnolotti,cavatelli,calamarata,trenette,sagnarelli,corzetti,busiate,malloreddus,canestri']},
+{t:'Name a food that\'s green',a:['broccoli,lettuce,pea|peas,green bean','avocado,spinach,cucumber,celery,green apple|apple,lime','kiwi,grape|green grape,asparagus,pickle,kale,zucchini,green pepper|bell pepper,brussels sprout,guacamole','pistachio,edamame,pesto,okra,honeydew,jalapeno,cabbage,artichoke,green onion|scallion,arugula,lima bean,olive,mint','matcha,wasabi,tomatillo,bok choy,collard greens|collards,pear,green tea,key lime pie,seaweed|nori,herbs|parsley|basil|cilantro,gooseberry,leek','feijoa,chayote,romanesco,pandan,sorrel,fiddlehead,kohlrabi,green tomato|fried green tomato,salsa verde,chimichurri,shamrock shake,green curry,nopales|cactus,grape soda,watercress,purslane,soursop,chervil,lovage']},
+{t:'Name a candy bar',a:['snickers,kit kat,twix,reeses|reeses cup|peanut butter cup','hershey|hersheys|hershey bar,milky way,butterfinger,3 musketeers|three musketeers','almond joy,mounds,crunch|nestle crunch,heath,payday,100 grand|hundred grand','baby ruth,mr goodbar,whatchamacallit,take 5|take five,toblerone,skor,symphony,krackel','zero|zero bar,oh henry,charleston chew,5th avenue|fifth avenue,clark bar,abba zaba,big hunk,cookies n creme|cookies and cream,rolo,aero','zagnut,chunky,mallo cup,idaho spud,goo goo cluster,valomilk,sky bar,chick o stick,cherry mash,wunderbar,caramello,coffee crisp,crunchie,flake,mars,dairy milk,curly wurly,boost,lion bar,twirl']},
+{t:'Name a food you eat with chopsticks',a:['sushi,noodle|noodles,rice,ramen','lo mein,dumpling|dumplings,chow mein,sashimi,fried rice,pad thai','udon,pho,dim sum,orange chicken,general tsos chicken|general tso,stir fry,soba,tempura,egg roll','bibimbap,potstickers|gyoza,japchae,teriyaki,dan dan noodles,kung pao chicken,bao|bao bun,beef and broccoli,miso soup','hot pot,mapo tofu,shumai|siu mai,char siu,peking duck,yakitori,kimchi,bulgogi,tteokbokki,xiao long bao|soup dumplings','natto,okonomiyaki,unagi|eel,chirashi,onigiri,tamago,century egg,congee|jook,lo mai gai,zha jiang mian,cold noodles|naengmyeon,kare raisu,omurice,shabu shabu,sukiyaki,chashu,uni,jellyfish']},
+{t:'Name a cereal',a:['cheerios,frosted flakes,lucky charms,froot loops|fruit loops','cinnamon toast crunch,cocoa puffs,cap n crunch|captain crunch,rice krispies,corn flakes,frosted mini wheats|mini wheats','raisin bran,apple jacks,fruity pebbles,honey nut cheerios,special k,reeses puffs,trix,cocoa pebbles','golden grahams,kix,honey bunches of oats,cocoa krispies,corn pops,life,chex,count chocula,cookie crisp,honey smacks','grape nuts,wheaties,frankenberry,boo berry,crispix,cracklin oat bran,shredded wheat,total,froot loops,cinnamon life,oatmeal crisp,granola','mueslix,quisp,french toast crunch,oreo os,kaboom,urkel os,mr t cereal,smorz,waffle crisp,cap n crunch berries|crunch berries,chocolate frosted flakes,fiber one,kashi,product 19,addams family cereal,golden crisp,sugar bear,alpha bits,post toasties']},
+{t:'Name a Girl Scout cookie',a:['thin mints|thin mint,samoas|samoa|caramel delites,tagalongs|tagalong|peanut butter patties','do si dos|dosidos|peanut butter sandwich,trefoils|trefoil|shortbread','lemonades|lemonade,adventurefuls|adventureful,toffee tastic|toffeetastic','girl scout smores|smores,lemon ups|lemon up,caramel chocolate chip','savannah smiles,thanks a lot,toast yay|toastyay,raspberry rally','dulce de leche,cranberry citrus crisp,thank u berry munch,rah rah raisin,mango creme,trios,daisy go rounds,lemon chalet cremes,cartwheels,juliettes,animal treasures,aloha chips,golden yangles,exploremores']},
+{t:'Name a chip flavor',a:['sour cream and onion,barbecue|bbq,salt and vinegar,nacho cheese','cool ranch|ranch,plain|original|salted,cheddar,jalapeno','flamin hot|flaming hot,honey bbq|honey barbecue,salt and pepper,cheddar and sour cream,dill pickle|pickle','sweet chili|sweet chili heat,hot and spicy,buffalo,chili lime|lime,sea salt and vinegar','kettle cooked,salsa verde,spicy sweet chili,ketchup,jalapeno cheddar,cajun,smoky bacon|bacon,loaded baked potato,mesquite bbq','prawn cocktail,roast chicken,wasabi,truffle,everything bagel,cheeseburger,pizza,chicken and waffles,cappuccino,mac and cheese,mustard,crab,lobster,cinnamon,ghost pepper,carolina reaper,cheesy garlic bread,tzatziki,biscuits and gravy']},
+{t:'Name a hot pepper',a:['jalapeno,habanero,ghost pepper,cayenne','chipotle,serrano,carolina reaper,red pepper|chili pepper,poblano','scotch bonnet,thai chili|birds eye,banana pepper,anaheim,chili de arbol|de arbol','pepperoncini,ancho,guajillo,tabasco,cherry pepper,shishito,hatch|hatch chile','scorpion|trinidad scorpion,naga viper,pasilla,piri piri|peri peri,fresno,padron,manzano,aji amarillo','pepper x,7 pot|seven pot,dragons breath,bhut jolokia,datil,rocoto,pimenton,cascabel,mulato,chilhuacle,tien tsin,peter pepper,komodo dragon,lemon drop,aleppo']},
+{t:'Name a Starbucks drink',a:['frappuccino,latte,caramel macchiato,pumpkin spice latte|psl','cold brew,mocha,pink drink,americano,iced coffee,cappuccino','refresher|strawberry acai,white mocha,chai|chai latte,flat white,matcha latte|matcha,peppermint mocha','vanilla latte,java chip frappuccino,caramel frappuccino,dragon drink,espresso,hot chocolate,iced shaken espresso|shaken espresso,blonde roast','nitro cold brew,london fog,cortado,medicine ball|honey citrus mint tea,toasted white mocha,chestnut praline,salted caramel cold brew','oleato,unicorn frappuccino,teavana,cinnamon dolce,apple crisp macchiato,irish cream cold brew,sugar cookie latte,lavender latte,red eye,doppio,affogato,iced brown sugar oatmilk shaken espresso,mango dragonfruit,paradise drink,violet drink']},
+{t:'Name a food from Japan',a:['sushi,ramen,rice,tempura','teriyaki,udon,miso soup,sashimi,edamame,mochi','soba,gyoza,katsu|tonkatsu|chicken katsu,bento,onigiri,wagyu','takoyaki,okonomiyaki,yakitori,matcha,sukiyaki,shabu shabu,curry|japanese curry,karaage,donburi|katsudon|gyudon','natto,unagi,tamagoyaki,dango,taiyaki,dorayaki,mentaiko,omurice,yakisoba,wasabi,pocky,kobe beef','monjayaki,fugu,shirako,basashi,umeboshi,kaiseki,chawanmushi,oden,natto,hiyashi chuka,tsukemen,karuta,wagashi,uni,ikura,inari,hambagu,kare pan,melon pan,shokupan']},
+{t:'Name a food from Mexico',a:['taco|tacos,burrito,quesadilla,nachos','enchilada,guacamole,salsa,tamale|tamales,churro|churros,fajita|fajitas','chips and salsa,tortilla,elote|street corn,carnitas,chimichanga,tostada','pozole,mole,birria,carne asada,flan,al pastor|tacos al pastor,sopes,chilaquiles,queso,horchata','menudo,huevos rancheros,tres leches,chile relleno,torta,gordita,barbacoa,cochinita pibil,huarache,tlayuda','chapulines|grasshoppers,escamoles,huitlacoche,tlacoyo,chiles en nogada,pambazo,machaca,aguachile,capirotada,cajeta,molletes,pozole verde,tejuino,champurrado,esquites,birria ramen,papadzules,sikil pak,marquesitas,bionico']},
+{t:'Name something you put on a hot dog',a:['ketchup,mustard,relish,onion|onions','chili,cheese,sauerkraut|kraut,mayo|mayonnaise','jalapeno,bacon,coleslaw|slaw,pickle|pickles,hot sauce','tomato,celery salt,sport peppers|peppers,chili cheese,barbecue sauce|bbq sauce,fried onions|crispy onions','cream cheese,avocado,potato chips|chips,mac and cheese,pineapple,kimchi,sriracha,banana peppers','peanut butter,cotija,egg|fried egg,poppy seed bun,mustard greens,corn,lobster,french fries|fries,ranch,everything seasoning,salsa verde,pico de gallo,nacho cheese,pulled pork,ghost pepper,honey,jelly,cucumber,shredded cabbage']},
+{t:'Name a food that comes in a can',a:['soup,tuna,beans,corn','spam,green beans,peas,chicken noodle soup,tomato sauce|tomatoes,baked beans','fruit cocktail,pineapple,peaches,chili,spaghettios,cranberry sauce,whipped cream|reddi wip','sardines,coconut milk,pumpkin|pumpkin puree,olives,vienna sausage,beef stew,ravioli|chef boyardee,refried beans,salmon','corned beef,anchovies,mandarin oranges,evaporated milk,condensed milk,cheese|spray cheese|easy cheese,water chestnuts,beets,potatoes,clams,frosting','hash|corned beef hash,brown bread|bread,haggis,surstromming,deviled ham,pork brains,menudo,potted meat,whole chicken,smoked oysters,escargot|snails,lychee,jackfruit,hominy,nopalitos,ackee,poi']},
 {t:'Name a pizza topping',a:['pepperoni,cheese|extra cheese|mozzarella,sausage','mushroom,onion,green pepper|bell pepper|pepper,bacon','olive|black olive,ham,pineapple,chicken,jalapeno,spinach','tomato,garlic,ground beef|beef|hamburger,basil,banana pepper,meatball','anchovy,artichoke,feta,ricotta,broccoli,salami,prosciutto,buffalo chicken,bbq chicken,red onion,green olive,pesto','arugula,goat cheese,egg,potato,corn,shrimp,clam,fig,hot honey|honey,sun dried tomato,caper,pickle,mac and cheese,eggplant,zucchini,gorgonzola,chorizo,pancetta,truffle,kale,tuna,mango,hot dog']},
 {t:'Name something on the McDonald\'s menu',a:['big mac,french fries|fries|fry,chicken mcnuggets|mcnugget|nugget|chicken nugget','quarter pounder|quarter pounder with cheese,mcflurry,cheeseburger,hamburger,happy meal','egg mcmuffin|mcmuffin,mcchicken,filet o fish|fish fillet|fish sandwich,hash brown,mcdouble,coke|coca cola','hotcakes|pancake,apple pie,sausage mcmuffin,mcgriddle,sweet tea,milkshake|shake,sundae|hot fudge sundae,double cheeseburger','mccafe|latte,frappe,big breakfast,sausage burrito|breakfast burrito,ice cream cone|cone|vanilla cone,mcrib,smoothie,iced coffee,orange juice,double quarter pounder','oatmeal|fruit and maple oatmeal,apple slices,mccrispy|crispy chicken sandwich,biscuit|sausage biscuit,shamrock shake,hi c,chocolate chip cookie|cookie,snack wrap,hot chocolate,deluxe mccrispy']},
 {t:'Name a fast food chain',a:['mcdonalds|mcdonald|mickey ds,burger king|bk,wendys,taco bell','chick fil a|chickfila,kfc|kentucky fried chicken,subway,popeyes','arbys,sonic,dominos,pizza hut,chipotle,five guys,in n out|innout|in n out burger,jack in the box,dairy queen|dq,starbucks','whataburger,culvers,raising canes|canes,panda express,white castle,little caesars,papa johns,dunkin|dunkin donuts,carls jr,hardees,shake shack,wingstop,jimmy johns','zaxbys,bojangles,del taco,el pollo loco,churchs chicken|churchs,checkers,rallys,krystal,long john silvers,a and w|aw,qdoba,panera|panera bread,steak n shake,firehouse subs,jersey mikes,wawa,sheetz','jollibee,freddys,cook out|cookout,wienerschnitzel,taco johns,captain ds,portillos,tim hortons,biscuitville,smashburger,nathans,jacks,dicks drive in|dicks,lees famous recipe,golden chick,pollo tropical,bk lounge']},
@@ -279,7 +300,7 @@ function pick(seed){const r=rng(seed),b=BANK.slice();for(let k=b.length-1;k>0;k-
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 $('tierlist').innerHTML=TIERS.map((t,ix)=>`<span>${t[2]} ${t[1]} <span style="color:var(--mute)">${['most common','common','decent','uncommon','rare','super niche'][ix]}</span></span><b>${t[0]}</b>`).join('')+`<span>🪹 Not a real answer / time's up</span><b>0</b>`;
-$('day').textContent=today;
+
 
 const cks=[...document.querySelectorAll('.ck')];
 const TCOL=['#8d99ae','#4ea8de','#f4a261','#9b5de5','#ffb703','#e63946'];
@@ -316,6 +337,12 @@ function crack(power){const frac=Math.min(1,score/MAX);const n=Math.round(frac*(
 // ---------- live player data (Supabase) ----------
 const pid=q=>q.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 BANK.forEach(q=>q.id=pid(q));
+// Day 1 = launch day. Hand-picked days go in SCHED; other days are shuffled from the bank.
+const DAY1='2026-11-30',DAYNUM=Math.round((Date.parse(today)-Date.parse(DAY1))/864e5)+1;
+const SCHED={'2026-11-30':['Name a food from Italy','Name a Taco Bell menu item','Name something deep fried at a state fair','Name a pasta shape',"Name a food that's green",'Name a candy bar']};
+function todays(){const s=SCHED[today];return s?s.map(t=>build(BANK.find(b=>b.t===t))):pick(today)}
+const TODAY_IDS=new Set(todays().map(q=>q.id));
+$('day').textContent='Day '+DAYNUM;
 const BYID={};function bankQ(id){if(!BYID[id]){const q=BANK.find(b=>b.id===id);if(q)BYID[id]=build(q)}return BYID[id]}
 const CFG=window.EGG_CONFIG||{};
 let SB=null;try{if(window.supabase&&CFG.url&&CFG.anonKey&&!/YOUR_/.test(CFG.url+CFG.anonKey))SB=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:false}})}catch(e){SB=null}
@@ -323,6 +350,7 @@ let live=false,loaded=false,CNT={},TOT={},board=[];
 const arr=v=>Array.isArray(v)?v:[];
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'p'+Date.now().toString(36)+Math.random().toString(36).slice(2));
 let mine=store.get('egg-mine')||{ans:{},days:{}};mine.ans=mine.ans||{};mine.days=mine.days||{};
+if(mine.days[today]&&!arr(mine.days[today].a).every(e=>Array.isArray(e)&&TODAY_IDS.has(e[0]))){delete mine.days[today];store.set('egg-mine',mine)}
 const me=store.get('egg-me')||{id:uuid(),name:''};store.set('egg-me',me);
 const PCT=[.25,.10,.04,.015,.005];
 const pctTier=p=>{for(let k=0;k<5;k++)if(p>=PCT[k])return k;return 5};
@@ -331,10 +359,10 @@ function liveTier(p,k,bankT){const n=Math.max(1,TOT[p]||0),c=Math.min(n,Math.max
 function streak(){let n=0;const d=new Date();for(;;){const k=d.toLocaleDateString('en-CA');if(mine.days[k]){n++;d.setDate(d.getDate()-1)}else break}return n}
 async function loadCounts(){const [c,t]=await Promise.all([SB.from('prompt_counts').select('prompt,answer_key,players').limit(50000),SB.from('prompt_totals').select('prompt,players').limit(1000)]);
   if(c.error||t.error)throw c.error||t.error;CNT={};c.data.forEach(r=>{(CNT[r.prompt]||(CNT[r.prompt]={}))[r.answer_key]=r.players});TOT={};t.data.forEach(r=>{TOT[r.prompt]=r.players})}
-async function loadBoard(){const r=await SB.from('answers').select('player,player_name,prompt,answer_key,bank_tier').eq('day',today).eq('daily',true).limit(20000);if(r.error)throw r.error;board=r.data||[]}
+async function loadBoard(){const r=await SB.from('answers').select('player,player_name,prompt,answer_key,bank_tier').eq('day',today).eq('daily',true).limit(20000);if(r.error)throw r.error;board=(r.data||[]).filter(x=>TODAY_IDS.has(x.prompt))}
 async function refresh(){if(!SB){loaded=true;status();return}try{await Promise.all([loadCounts(),loadBoard()]);live=true}catch(e){live=false}loaded=true;status()}
 function status(){const st=$('status');const played=!!mine.days[today];
-  $('go').textContent=played?"See today's results":"Crack today's egg";$('bonus0').classList.toggle('hidden',!played);
+  $('go').textContent=played?"See today's results":"Crack today's egg";
   if(!live){st.textContent=loaded?'🥚 Playing offline. Scores use the starter rankings.':'Connecting to the coop…';return}
   const n=new Set(board.map(r=>r.player)).size,sk=streak();
   st.textContent=`🟢 Live: ${n} ${n===1?'player':'players'} today`+(sk?` · 🔥 ${sk}-day streak`:'')}
@@ -347,7 +375,7 @@ function record(q,key,raw,bankT){const p=q.id,l=mine.ans[p]=arr(mine.ans[p]),new
 refresh();
 
 // ---------- game flow ----------
-function begin(isBonus){bonus=isBonus;qs=pick(isBonus?String(Math.random()):today);i=0;score=0;log=[];
+function begin(isBonus){bonus=false;qs=todays();i=0;score=0;log=[];
   $('zone').classList.remove('hatch');hens.forEach(h=>h.classList.remove('party'));crack();$('score').textContent='0 pts';
   $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');show()}
 
@@ -378,9 +406,9 @@ function liveLog(){ // recompute this round with the latest player data
 function renderEnd(){const L=liveLog();const tot=L.reduce((a,l)=>a+l.pts,0);score=tot;$('score').textContent=score+' pts';
   const hatched=tot>=MAX*HATCH;$('zone').classList.toggle('hatch',hatched);hens.forEach(h=>h.classList.toggle('party',hatched));crack();
   $('etitle').textContent=hatched?(tot>=MAX*.8?'Golden hatch! 🐣':'It hatched! 🐣'):'Still in the shell…';
-  $('esub').textContent=`${tot} of ${MAX} points${bonus?' (bonus egg)':''}. ${hatched?'You cracked it wide open.':`Needed ${MAX*HATCH} to hatch. Go more niche.`}`+(live&&!bonus?' Your score updates live as more people play today.':'');
-  const ul=$('recap');ul.innerHTML='';L.forEach(l=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=`${l.q.t}: ${l.raw??'(no answer)'}`;
-    if(l.pct!=null){const sm=document.createElement('small');sm.textContent=`${l.name} · ${l.pct}% said it`;sp.append(sm)}
+  $('etot').textContent=tot;$('esub').textContent=hatched?'You cracked it wide open.':`Needed ${MAX*HATCH} to hatch. Go more niche tomorrow.`;
+  const ul=$('recap');ul.innerHTML='';L.forEach(l=>{const li=document.createElement('li');const sp=document.createElement('span');const qq=document.createElement('span');qq.className='qq';qq.textContent=l.q.t;const aa=document.createElement('span');aa.className='aa';aa.textContent=l.raw??'(no answer)';sp.append(qq,aa);
+    {const sm=document.createElement('small');sm.textContent=l.pct!=null?`${l.name} · ${l.pct}% said it`:l.name;if(l.name)sp.append(sm)}
     const b=document.createElement('b');b.textContent=l.pts+' pts';li.append(sp,b);ul.append(li)});
   // leaderboard
   if(!live||bonus){$('board').classList.add('hidden');return}
@@ -400,11 +428,11 @@ function showToday(){const d=mine.days[today];if(!d)return begin(false);bonus=fa
 function needName(next){if(me.name||!SB)return next();$('start').classList.add('hidden');$('namecard').classList.remove('hidden');$('nick').focus();
   $('nf').onsubmit=e=>{e.preventDefault();const v=$('nick').value.trim().slice(0,20);if(!v)return $('nick').focus();me.name=v;store.set('egg-me',me);$('namecard').classList.add('hidden');next()}}
 $('go').onclick=()=>needName(()=>mine.days[today]?showToday():begin(false));
-$('again').onclick=()=>needName(()=>begin(true));$('bonus0').onclick=()=>needName(()=>begin(true));
+
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('ans').value.trim();if(v)answer(v);else $('ans').focus()});
 $('next').onclick=()=>{if(i<N-1){i++;show()}else finish()};
 $('share').onclick=async()=>{const ic=liveLog().map(l=>{const t=TIERS.find(t=>t[0]===l.pts);return t?t[2]:'🪹'}).join('');
-  const txt=`Eggillion ${bonus?'bonus':today}\n${ic}\n${score}/${MAX} ${score>=MAX*HATCH?'🐣 hatched':'🥚 still in the shell'}`;
+  const txt=`Eggillion Day ${DAYNUM}\n${ic}\n${score}/${MAX} ${score>=MAX*HATCH?'🐣 hatched':'🥚 still in the shell'}`;
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied! Drop it in the group chat.'}catch(e){$('copied').textContent=txt}};
 }
 </script>
