@@ -151,7 +151,7 @@ button.ghost{background:var(--yolk);color:#2b2116}
     <div class="meta"><span id="qn">Prompt 1 of 6</span><span id="tleft">20s</span></div>
     <div class="timer"><i id="bar"></i></div>
     <div class="q" id="qt"></div>
-    <form id="f" class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><button id="lock">Crack it</button></form>
+    <form id="f" class="row"><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="on" spellcheck="true" placeholder="Type your answer"><button id="lock">Crack it</button></form>
     <p class="toast" id="miss" aria-live="polite"></p>
     <div id="res" class="res hidden"><div class="top"><span class="tier" id="rtier"></span><span class="pts" id="rpts"></span></div><p id="rtxt"></p><button id="next">Next</button></div>
   </section>
@@ -252,18 +252,27 @@ let qs=[],i=0,score=0,log=[],tick=null,left=SECS,done=false,bonus=false;
 
 const stem=w=>{if(w.length>3&&/[^s]s$/.test(w))w=w.slice(0,-1);if(/ed$/.test(w)&&w.length>=5)w=w.slice(0,-2);if(/ing$/.test(w)&&w.length>=7)w=w.slice(0,-3);if(/e$/.test(w)&&w.length>=5)w=w.slice(0,-1);return w.replace(/y$/,'i').replace(/(.)\1$/,'$1')};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(a|an|the|some) /,'').split(' ').map(stem).join(' ');
-function build(q){const map=new Map(),canon=[];q.a.forEach((tier,ti)=>tier.split(',').forEach(ans=>{const al=ans.split('|');const name=al[0];canon.push([name,ti]);al.forEach(x=>{const k=norm(x);if(k&&!map.has(k))map.set(k,[ti,name])})}));return{...q,map,canon}}
-function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;const d=Array.from({length:b.length+1},(_,j)=>j);for(let x=1;x<=a.length;x++){let p=d[0];d[0]=x;for(let y=1;y<=b.length;y++){const t=d[y];d[y]=Math.min(d[y]+1,d[y-1]+1,p+(a[x-1]===b[y-1]?0:1));p=t}}return d[b.length]}
+function build(q){const map=new Map(),canon=[];q.a.forEach((tier,ti)=>tier.split(',').forEach(ans=>{const al=ans.split('|');const name=al[0];canon.push([name,ti]);al.forEach(x=>{for(const k of [norm(x),norm(x.replace(/ /g,''))])if(k&&!map.has(k))map.set(k,[ti,name])})}));return{...q,map,canon}}
+// typo distance; a swapped pair of letters ("chesee") counts as one typo
+function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;const m=a.length,n=b.length,D=[];for(let x=0;x<=m;x++){D[x]=[x];for(let y=1;y<=n;y++)D[x][y]=x?0:y}
+  for(let x=1;x<=m;x++)for(let y=1;y<=n;y++){const c=a[x-1]===b[y-1]?0:1;let v=Math.min(D[x-1][y]+1,D[x][y-1]+1,D[x-1][y-1]+c);if(x>1&&y>1&&a[x-1]===b[y-2]&&a[x-2]===b[y-1])v=Math.min(v,D[x-2][y-2]+1);D[x][y]=v}return D[m][n]}
+// how many typos a word of this length is allowed
+const slackFor=L=>L>=12?3:L>=8?2:L>=4?1:0;
+// sound-alike skeleton: brocolli/broccoli, spagetti/spaghetti, fettucine/fettuccine, chipotle/chipolte
+const skel=w=>w.replace(/ph/g,'f').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/q/g,'k').replace(/z/g,'s').replace(/x/g,'ks').replace(/h/g,'').replace(/[aeiouy]+/g,'').replace(/(.)\1+/g,'$1');
+function close(a,b){if(a===b)return true;const L=Math.max(a.length,b.length);if(L>=5&&skel(a)===skel(b))return true;return lev(a,b)<=slackFor(Math.max(a.length,b.length))}
 function judge(q,raw){const k=norm(raw);if(!k)return null;if(q.map.has(k))return q.map.get(k);
   const ks=k.replace(/ /g,'');
   // same letters, ignoring spaces (chickfila, mac n cheese)
   for(const [key,v] of q.map)if(key.replace(/ /g,'')===ks)return v;
-  // typo tolerance: closer is better, longer words get more slack
-  let best=null,bd=9;for(const [key,v] of q.map){const d=lev(ks,key.replace(/ /g,''));if(d<bd){bd=d;best=v}}
-  const slack=ks.length>=12?3:ks.length>=7?2:ks.length>=4?1:0;
-  if(best&&bd<=slack)return best;
-  // extra words around a real answer ("pepperoni pizza", "i'd say gouda")
-  let hit=null,hl=0;for(const [key,v] of q.map)if(key.length>=4&&(' '+k+' ').includes(' '+key+' ')&&key.length>hl){hit=v;hl=key.length}
+  // typo tolerance on the whole answer: closest real answer wins
+  let best=null,bd=9;for(const [key,v] of q.map){const kk=key.replace(/ /g,'');const d=lev(ks,kk);if(d<bd&&close(ks,kk)){bd=d;best=v}}
+  if(best)return best;
+  for(const [key,v] of q.map){const kk=key.replace(/ /g,'');if(ks.length>=5&&skel(ks)===skel(kk))return v}
+  // extra words around a real answer, typos allowed ("peperoni pizza", "i'd say gouda", "a big chesseburger")
+  const words=k.split(' ');let hit=null,hl=0;
+  for(const [key,v] of q.map){if(key.length<3)continue;const kw=key.split(' '),n=kw.length,kj=kw.join('');if(n>words.length)continue;
+    for(let st=0;st+n<=words.length;st++){const seg=words.slice(st,st+n).join('');if((seg===kj||(kj.length>=4&&close(seg,kj)))&&key.length>hl){hit=v;hl=key.length;break}}}
   return hit}
 function rng(seed){let h=1779033703^seed.length;for(const ch of seed){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function pick(seed){const r=rng(seed),b=BANK.slice();for(let k=b.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[b[k],b[j]]=[b[j],b[k]]}return b.slice(0,N).map(build)}
