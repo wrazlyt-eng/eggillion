@@ -66,6 +66,7 @@ button.ghost{background:var(--yolk);color:#2b2116}
 .hidden{display:none!important}
 #miss{color:var(--red);font-weight:800}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rules{margin:0 0 10px}.rules summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--ink);padding:4px 0}.rules[open] summary{margin-bottom:6px}
 .how{font-size:15px;color:var(--mute);margin:0 0 8px}.how b{color:var(--ink)}
 .tiers{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px;margin:8px 0 14px}
 .end h2{font:400 clamp(32px,6vw,46px)/1.05 'Lilita One',Fredoka,sans-serif;margin:0 0 4px}
@@ -132,9 +133,9 @@ button.ghost{background:var(--yolk);color:#2b2116}
 <main>
   <i class="cloud" style="top:14%;width:120px;height:34px;animation-delay:-12s"></i><i class="cloud" style="top:52%;width:90px;height:26px;animation-delay:-40s;animation-duration:80s"></i>
   <section id="start" class="card">
-    <div class="q" style="margin-top:0">6 food prompts. Type anything. The weirder (but right) your answer, the harder the egg cracks.</div>
-    <p class="how">Every prompt has tons of right answers. Your points depend on how many other players said the same thing: say what everyone says and you barely scratch the shell. Miss? Try again before the <b>20 seconds</b> run out. Score 300+ to hatch it.</p>
-    <div class="tiers" id="tierlist"></div>
+    <div class="q" style="margin-top:0">The best daily food quiz 🍳</div>
+    <p class="how">6 food questions, 20 seconds each. The rarer your right answer, the more points. Score 300+ to hatch the egg.</p>
+    <details class="rules"><summary>How scoring works</summary><p class="how">Your points depend on how many other players said the same thing.</p><div class="tiers" id="tierlist"></div></details>
     <p class="status" id="status">Connecting to the coop…</p>
     <div class="btns"><button id="go">Crack today's egg</button><button class="ghost hidden" id="bonus0">Bonus egg</button></div>
     <p class="toast" id="already"></p>
