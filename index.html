@@ -433,8 +433,8 @@ const NOT_BARS=new Set('m&ms|m and ms,skittles,starburst,peanut m&ms,whoppers,mi
 BANK.forEach(q=>{const x=EXTRA[q.t.replace(/'/g,'')];if(!x)return;q.a=q.a.map((tier,ti)=>{let add=(x[ti]||'').split(',').map(a=>a.trim()).filter(Boolean);if(q.t==='Name a candy bar')add=add.filter(a=>!NOT_BARS.has(a));return add.length?tier+','+add.join(','):tier})});
 BANK.forEach(q=>q.id=pid(q));
 // Day 1 = launch day. Hand-picked days go in SCHED; other days are shuffled from the bank.
-(function(){const vv=window.visualViewport;function fit(){const h=Math.round(vv?vv.height:innerHeight);document.documentElement.style.setProperty('--vh',h+'px');const kb=!!(vv&&innerHeight-h>120)&&document.activeElement&&document.activeElement.tagName==='INPUT';document.body.classList.toggle('kb',kb);if(vv)window.scrollTo(0,0)}
-  (vv||window).addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout(fit,300)});document.addEventListener('focusout',()=>setTimeout(fit,100));fit()})();
+(function(){const vv=window.visualViewport;function fit(){const h=Math.round(vv?vv.height:innerHeight);document.documentElement.style.setProperty('--vh',h+'px');const ae=document.activeElement,kb=!!ae&&ae.tagName==='INPUT'&&!ae.disabled&&matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('kb',kb);if(vv)window.scrollTo(0,0)}
+  (vv||window).addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'){fit();setTimeout(fit,300)}});document.addEventListener('focusout',()=>setTimeout(fit,100));fit()})();
 const DAY1='2026-11-30',DAYNUM=Math.round((Date.parse(today)-Date.parse(DAY1))/864e5)+1;
 const SCHED={'2026-11-30':['Name a food from Italy','Name a Taco Bell menu item','Name something deep fried at a state fair','Name a pasta shape',"Name a food that's green",'Name a candy bar']};
 function todays(){const s=SCHED[today];return s?s.map(t=>build(BANK.find(b=>b.t===t))):pick(today)}
@@ -487,7 +487,7 @@ let checking=false;
 function miss(raw){const a=$('ans');$('miss').textContent=`🪹 "${raw}" isn't on the list. Try again!`;a.value='';a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');a.focus();flinch()}
 function answer(raw){if(done)return;const q=qs[i];if(raw==null)return settle(null,null);const hit=judge(q,raw);if(hit)return settle(raw,hit);miss(raw)}
 
-function settle(raw,hit){done=true;clearInterval(tick);const q=qs[i];$('miss').textContent='';
+function settle(raw,hit){done=true;$('ans').blur();document.body.classList.remove('kb');clearInterval(tick);const q=qs[i];$('miss').textContent='';
   $('ans').disabled=true;$('lock').disabled=true;$('f').classList.add('hidden');let pts=0,name,txt='',tier=null,key=null,pct=null;
   if(!hit){name='🪹 Time\'s up'}
   else{key=norm(hit[1]);record(q,key,raw,hit[0]);
