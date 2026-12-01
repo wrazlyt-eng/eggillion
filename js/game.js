@@ -12,6 +12,10 @@
   const SITE = CFG.siteUrl || location.origin;
   const BY_ID = Object.fromEntries(C.ROUNDS.filter(r => r.status === 'verified').map(r => [r.id, r]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // leaderboard name filter (the database enforces the same list)
+  const BAD_NAME = /(fuck|shit|bitch|cunt|nigg|faggot|pussy|whore|slut|nazi|hitler|retard|porn|asshole|twat|kike|cumshot|dildo|jizz)/;
+  const nameOk = n => !BAD_NAME.test(String(n || '').toLowerCase().replace(/[^a-z]/g, ''));
+  const cleanName = n => { n = String(n || '').replace(/\s+/g, ' ').trim().slice(0, 20); return nameOk(n) ? n : ''; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // same device id + nickname as the original trivia game, so returning players keep their name
@@ -98,7 +102,7 @@
   async function pushSync(s) {
     s = s || S; if (!SB || !s) return;
     const rows = [];
-    s.rounds.forEach((r, i) => { if (r.pts != null && !s.synced[i]) rows.push({ player: me.id, player_name: (me.name || '').slice(0, 20), day: s.day, round_no: i + 1, round_id: s.ids[i], guess_g: Math.round(r.guessG * 1000) / 1000, points: r.pts }); });
+    s.rounds.forEach((r, i) => { if (r.pts != null && !s.synced[i]) rows.push({ player: me.id, player_name: cleanName(me.name), day: s.day, round_no: i + 1, round_id: s.ids[i], guess_g: Math.round(r.guessG * 1000) / 1000, points: r.pts }); });
     if (!rows.length || pushSync.busy) return;
     pushSync.busy = true;
     try {
@@ -529,7 +533,7 @@
     const myIx = rows.findIndex(r => r.player === me.id);
     rows.slice(0, 10).concat(myIx >= 10 ? [rows[myIx]] : []).forEach(r => {
       const li = document.createElement('li'); if (r.player === me.id) li.className = 'me';
-      const sp = document.createElement('span'); sp.textContent = (r.player_name || 'Anonymous egg') + (r.player === me.id ? ' (you)' : '');
+      const sp = document.createElement('span'); sp.textContent = (cleanName(r.player_name) || 'Anonymous egg') + (r.player === me.id ? ' (you)' : '');
       const b = document.createElement('b'); b.textContent = r.total + (r.total >= G.HATCH_AT ? ' 🐣' : ' 🥚');
       li.append(sp, b); ol.appendChild(li);
     });
@@ -580,6 +584,7 @@
     e.preventDefault();
     const v = $('nick').value.trim().replace(/\s+/g, ' ').slice(0, 20);
     if (!v) return $('nick').focus();
+    if (!nameOk(v)) { toast('Let’s keep it farm-friendly — try another name 🐔'); return $('nick').focus(); }
     me.name = v; store.set('egg-me', me);
     if (SB) { try { await SB.from('weigh_names').upsert({ player: me.id, day: S.day, name: v }, { onConflict: 'player,day', ignoreDuplicates: true }); } catch (err) { } }
     loadBoard(totalOf(S));
