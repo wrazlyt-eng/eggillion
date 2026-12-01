@@ -611,6 +611,7 @@
   setInterval(() => { if (screen === 'home' && G.dayKey() !== today) renderHome(); }, 30000);
   setInterval(() => { if (screen === 'home') { loadPlayerCount(); if (!$('homeLb').hidden) loadHomeBoard(S ? totalOf(S) : 0); } }, 30000);
   try {
+    show('home');
     renderHome();
     pushSync();
     // refreshing mid-round drops you straight back into the same round, same clock

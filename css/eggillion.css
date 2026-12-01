@@ -65,7 +65,7 @@ main { position: relative; z-index: 1; }
 
 /* ---------- home ---------- */
 #home { min-height: 100dvh; display: flex; flex-direction: column; }
-.hero { padding: calc(var(--safe-t) + 22px) 18px 6px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.hero { position: relative; z-index: 2; padding: calc(var(--safe-t) + 22px) 18px 6px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
 .howto { width: 100%; font-weight: 800; }
 .howto summary { cursor: pointer; list-style: none; display: inline-block; font: 400 14px 'Lilita One', sans-serif; letter-spacing: 3px; text-transform: uppercase; padding: 6px 14px; border: 3px solid var(--ink); border-radius: 99px; background: rgba(255, 248, 232, .75); }
 .howto summary::-webkit-details-marker { display: none; }
@@ -82,7 +82,7 @@ main { position: relative; z-index: 1; }
 .slot { position: relative; flex: 1 1 auto; min-height: 220px; }
 
 /* ---------- farm scene (giant egg) ---------- */
-.farm-scene { position: absolute; inset: 0; overflow: hidden; }
+.farm-scene { position: absolute; inset: 0; overflow: hidden; isolation: isolate; z-index: 0; }
 .farm-scene .land { position: absolute; left: -10%; right: -10%; bottom: 0; height: 70%; width: 120%; }
 .farm-scene .bigegg { position: absolute; left: 0; right: 0; bottom: 3%; height: min(76%, 380px); width: 100%; }
 #eggall { transform-origin: 500px 520px; transform-box: view-box; animation: breathe 3.2s ease-in-out infinite; }
