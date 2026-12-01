@@ -61,3 +61,6 @@ create or replace view public.weigh_daily with (security_invoker = on) as
   group by p.day, p.player
   having count(distinct p.round_id) = count(*);
 grant select on public.weigh_daily to anon, authenticated;
+
+-- follow-up: the trigger function must not be callable directly over the API
+revoke execute on function public.weigh_plays_guard() from public, anon, authenticated;
