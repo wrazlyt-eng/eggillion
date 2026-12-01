@@ -209,6 +209,7 @@
     const total = finished ? (S ? totalOf(S) : hist[today].s) : totalOf(S);
     setEgg(total, finished);
     loadPlayerCount();
+    if (finished) loadHomeBoard(total); else $('homeLb').hidden = true;
   }
   async function loadPlayerCount() {
     const el = $('players'); if (!SB) { el.textContent = ''; return; }
@@ -263,7 +264,7 @@
     $('refRL').querySelector('b').textContent = sc.R.name.replace(/^An? /, '').replace(/^\w/, c => c.toUpperCase());
     $('refLL').querySelector('span').textContent = G.fmt(sc, sc.min);
     $('refRL').querySelector('span').textContent = G.fmt(sc, sc.max);
-    $('ticks').innerHTML = Array.from({ length: 21 }, (_, k) => `<i class="tick${k % 5 === 0 ? ' major' : ''}" style="left:${k * 5}%"></i>`).join('');
+    $('ticks').innerHTML = Array.from({ length: 41 }, (_, k) => `<i class="tick${k % 10 === 0 ? ' major' : k % 2 === 0 ? ' mid' : ''}" style="left:${k * 2.5}%"></i>`).join('');
     egg.setAttribute('aria-valuemin', 0); egg.setAttribute('aria-valuemax', 100);
     // reset reveal bits
     const ans = $('answer'); ans.hidden = true; ans.innerHTML = '';
@@ -318,7 +319,7 @@
     if (!locked && S) {
       S.rounds[S.i].pos = pos;
       const now = Date.now(); if (instant || now - lastSave > 300) { lastSave = now; save(); }
-      const t = Math.floor(pos * 20); if (t !== lastTick && !instant) { if (lastTick !== -1) Sound.play('tick'); lastTick = t; }
+      const t = Math.floor(pos * 40); if (t !== lastTick && !instant) { if (lastTick !== -1) Sound.play('tick'); lastTick = t; }
     }
   }
   function clampTag() {
@@ -519,6 +520,33 @@
     if (final >= 5) { Sound.play('chirp'); chips(1); scatter(.8); if (final >= 6) setTimeout(() => Sound.play('chime'), 500); }
   }
   let board = null;
+  // top 10 finished eggs today (+ you, if you're further down)
+  function fillBoard(ol, rows, total, finished) {
+    rows = rows.filter(r => r.rounds >= G.N).slice();
+    if (finished && !rows.some(r => r.player === me.id)) rows.push({ player: me.id, player_name: me.name, total, rounds: G.N });
+    rows.sort((a, b) => b.total - a.total);
+    ol.innerHTML = '';
+    const myIx = rows.findIndex(r => r.player === me.id);
+    rows.slice(0, 10).concat(myIx >= 10 ? [rows[myIx]] : []).forEach(r => {
+      const li = document.createElement('li'); if (r.player === me.id) li.className = 'me';
+      const sp = document.createElement('span'); sp.textContent = (r.player_name || 'Anonymous egg') + (r.player === me.id ? ' (you)' : '');
+      const b = document.createElement('b'); b.textContent = r.total + (r.total >= G.HATCH_AT ? ' 🐣' : ' 🥚');
+      li.append(sp, b); ol.appendChild(li);
+    });
+    return rows.length;
+  }
+  async function loadHomeBoard(total) {
+    const box = $('homeLb');
+    if (!SB) { box.hidden = true; return; }
+    try {
+      await pushSync();
+      const { data, error } = await SB.from('weigh_daily').select('player,player_name,total,rounds').eq('day', today).order('total', { ascending: false }).limit(2000);
+      if (error) throw error;
+      const n = fillBoard($('lbHome'), data || [], total, true);
+      $('lbHomeNote').textContent = n ? '' : 'No finished eggs yet today.';
+      box.hidden = false;
+    } catch (e) { box.hidden = true; }
+  }
   function renderFacts(total) {
     const f = $('facts'); f.innerHTML = '';
     const add = t => { const d = document.createElement('div'); d.textContent = t; f.appendChild(d); };
@@ -545,18 +573,8 @@
     renderFacts(total);
     box.hidden = false;
     $('nameForm').hidden = !!me.name;
-    const ol = $('lb'); ol.innerHTML = '';
-    const rows = board.filter(r => r.rounds >= G.N);
-    if (!rows.some(r => r.player === me.id) && S.finished) rows.push({ player: me.id, player_name: me.name, total, rounds: G.N });
-    rows.sort((a, b) => b.total - a.total);
-    const myIx = rows.findIndex(r => r.player === me.id);
-    rows.slice(0, 10).concat(myIx >= 10 ? [rows[myIx]] : []).forEach(r => {
-      const li = document.createElement('li'); if (r.player === me.id) li.className = 'me';
-      const sp = document.createElement('span'); sp.textContent = (r.player_name || 'Anonymous egg') + (r.player === me.id ? ' (you)' : '');
-      const b = document.createElement('b'); b.textContent = r.total + (r.total >= G.HATCH_AT ? ' 🐣' : ' 🥚');
-      li.append(sp, b); ol.appendChild(li);
-    });
-    $('lbNote').textContent = rows.length ? '' : 'No finished eggs yet today.';
+    const nRows = fillBoard($('lb'), board, total, S.finished);
+    $('lbNote').textContent = nRows ? '' : 'No finished eggs yet today.';
   }
   $('nameForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -591,7 +609,7 @@
 
   // ======================= BOOT =======================
   setInterval(() => { if (screen === 'home' && G.dayKey() !== today) renderHome(); }, 30000);
-  setInterval(() => { if (screen === 'home') loadPlayerCount(); }, 30000);
+  setInterval(() => { if (screen === 'home') { loadPlayerCount(); if (!$('homeLb').hidden) loadHomeBoard(S ? totalOf(S) : 0); } }, 30000);
   try {
     renderHome();
     pushSync();
