@@ -293,4 +293,4 @@ main { position: relative; z-index: 1; }
 }
 
 .home-lb { width: 100%; max-width: 420px; text-align: left; margin-top: 4px; padding: 12px 14px; }
-.home-lb .sec { margin-bottom: 4px; }
+.home-lb summary { font-size: 18px; text-align: center; } .home-lb[open] summary { margin-bottom: 6px; }
