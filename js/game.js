@@ -600,6 +600,30 @@
     let okc = false; try { okc = document.execCommand('copy'); } catch (err) { }
     ta.remove(); toast(okc ? 'Copied! Paste it in the group chat 🥚' : txt, okc ? 2600 : 8000);
   });
+  // easter egg: tiny egg in the grass hatches a chick for Chloe
+  (() => {
+    const se = $('secretEgg'); if (!se) return;
+    const hearts = n => { for (let i = 0; i < n; i++) setTimeout(() => {
+      const h = document.createElement('span'); h.className = 'se-heart'; h.textContent = '❤';
+      h.style.setProperty('--dx', (Math.random() * 70 - 35).toFixed(0) + 'px');
+      se.appendChild(h); setTimeout(() => h.remove(), 1700);
+    }, i * 140); };
+    se.addEventListener('click', () => {
+      Sound.unlock();
+      if (se.classList.contains('hatched')) {
+        se.classList.remove('boop'); void se.offsetWidth; se.classList.add('boop');
+        Sound.play('chirp'); hearts(3); return;
+      }
+      if (se.classList.contains('cracking')) return;
+      se.classList.add('cracking'); Sound.play('crack');
+      setTimeout(() => {
+        se.classList.remove('cracking'); se.classList.add('hatched');
+        se.setAttribute('aria-label', 'A chick that says Chloe, with a heart');
+        Sound.play('chirp'); hearts(5);
+      }, reduced() ? 0 : 450);
+    });
+  })();
+
   $('back').addEventListener('click', () => { clearInterval(cdTimer); show('home'); renderHome(); });
   $('go').addEventListener('click', () => {
     Sound.unlock();
