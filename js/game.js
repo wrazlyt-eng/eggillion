@@ -618,7 +618,7 @@
       se.classList.add('cracking'); Sound.play('crack');
       setTimeout(() => {
         se.classList.remove('cracking'); se.classList.add('hatched');
-        se.setAttribute('aria-label', 'A chick that says Chloe, with a heart');
+        se.setAttribute('aria-label', 'A chick that says Chloe Bear, with a heart');
         Sound.play('chirp'); hearts(5);
       }, reduced() ? 0 : 450);
     });
