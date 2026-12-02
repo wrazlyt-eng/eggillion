@@ -26,7 +26,7 @@ Static site, no build step (Netlify publishes the repo root).
 
 - **Scale:** `selectedWeight = min + position × (max − min)`, snapped to the round's display precision. Weights are stored in grams; each round shows one unit (g, oz, lb or short tons).
 - **Score:** `round(100 × max(0, 1 − 2 × |guess − actual| / (max − min)))`.
-- **Longer seesaw (from Day #2, 2026-12-02):** each end moves out to the next lighter/heavier reference object, but the score still divides by the original (shorter) gap between the round's own two references — so the plank is longer and misses cost more. Parking the egg in the middle averages ~6 pts instead of ~68.
+- **Longer seesaw (from Day #1 evening, 2026-12-01):** each end moves out to the next lighter/heavier reference object, but the score still divides by the original (shorter) gap between the round's own two references — so the plank is longer and misses cost more. Parking the egg in the middle averages ~6 pts instead of ~68.
 - **Daily reset:** midnight America/New_York for everyone, regardless of device timezone.
 - **Schedule:** deterministic. Days are grouped into cycles that use every verified round once (no repeats within a cycle, and objects from the end of one cycle are kept out of the first week of the next). Each day mixes categories and units.
 - **Timer:** deadline-based and saved, so refreshing, switching tabs or backgrounding never resets it. At 0:00 the egg's current position is submitted.

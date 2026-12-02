@@ -94,7 +94,7 @@
     return days;
   }
   // Hand-picked days (round ids). These replace that day's normal pick.
-  const PICKS = { '2026-12-02': ['krispy-kreme', 'wienermobile', 'lego-brick', 'emmy', 'zamboni', 'crunchwrap'] };
+  const PICKS = { '2026-12-01': ['krispy-kreme', 'wienermobile', 'lego-brick', 'emmy', 'zamboni', 'crunchwrap'] };
   function roundsFor(key) {
     if (PICKS[key]) return PICKS[key].map(id => C.ROUNDS.find(r => r.id === id));
     const cy = cycleFor(key);
@@ -106,7 +106,7 @@
   // ---------- scale, units, precision ----------
   // From Day #2 the seesaw is LONGER: each end moves out to the next lighter/heavier reference object,
   // but points are still judged against the old, shorter gap — so the plank is longer and misses cost more.
-  const LONG_FROM = '2026-12-02';
+  const LONG_FROM = '2026-12-01';
   const REF_ORDER = Object.keys(C.REFS).sort((a, b) => C.REFS[a].g - C.REFS[b].g);
   function scaleFor(round, day) {
     const long = (day || dayKey()) >= LONG_FROM;

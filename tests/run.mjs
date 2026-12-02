@@ -15,7 +15,7 @@ for (const r of C.ROUNDS) {
   ok(C.REFS[r.left] && C.REFS[r.right], `${r.id} has unknown refs`);
   ok(C.UNITS[r.unit], `${r.id} unknown unit`);
   if (!C.REFS[r.left] || !C.REFS[r.right]) continue;
-  const sc = G.scaleFor(r), pos = G.posOf(sc, r.g);
+  const sc = G.scaleFor(r, '2026-11-30'), pos = G.posOf(sc, r.g);
   ok(sc.min < r.g && r.g < sc.max, `${r.id}: answer ${r.g} not inside ${sc.min}..${sc.max}`);
   ok(pos >= 0.12 && pos <= 0.88, `${r.id}: answer sits at ${(pos * 100).toFixed(0)}% of the scale (want 12–88%)`);
   // the exact answer must be selectable and score 100
@@ -31,7 +31,7 @@ for (const d of C.DRAFT_ROUNDS) ok(d.status === 'draft' && !ids.has(d.id), `draf
 
 // ---- scoring formula ----
 const fake = { left: 'baseball', right: 'dumbbell20', unit: 'lb', g: 16 * C.LB };
-const sc = G.scaleFor(fake), span = sc.max - sc.min;
+const sc = G.scaleFor(fake, '2026-11-30'), span = sc.max - sc.min;
 const pts = off => G.scoreFor(sc, fake.g - off * span, fake.g);
 ok(pts(0) === 100, 'exact = 100'); ok(pts(0.05) === 90, '5% = 90'); ok(pts(0.10) === 80, '10% = 80');
 ok(pts(0.25) === 50, '25% = 50'); ok(pts(0.5) === 0, '50% = 0'); ok(pts(0.7) === 0, '70% = 0');
