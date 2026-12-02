@@ -45,26 +45,49 @@
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .12, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05);
     }
-    function noise(t0, dur, freq, vol, q) {
+    function noise(t0, dur, freq, vol, q, type, sharp) {
       const c = ac(); if (!c) return;
       const n = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, sharp || 3);
       const s = c.createBufferSource(); s.buffer = b;
-      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+      const f = c.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
       const g = c.createGain(); g.gain.value = vol || .3;
       s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + t0);
+    }
+    // eggshell crack: a dull "tok" on the shell, then a run of tiny brittle snaps that get closer together
+    function shell(t0, power) {
+      power = power == null ? .5 : power;
+      tone(380 + Math.random() * 60, t0, .05, 'triangle', .16, 200);       // knock on the shell
+      noise(t0, .03, 1400, .5, 1.2, 'bandpass', 4);                         // body of the knock
+      const snaps = 3 + Math.round(power * 6);
+      let t = t0 + .012;
+      for (let k = 0; k < snaps; k++) {
+        noise(t, .006 + Math.random() * .012, 3200 + Math.random() * 3500, .35 + Math.random() * .3, .9, 'highpass', 6);
+        t += .012 + Math.random() * (.05 - power * .025);
+      }
+      if (power > .6) noise(t, .09, 2600, .22, .7, 'bandpass', 2);           // crunchy tail for big cracks
     }
     const fx = {
       click() { noise(0, .06, 900, .55, 2); tone(170, 0, .1, 'triangle', .18, 90); },
       tick() { tone(1500, 0, .025, 'sine', .03); },
       tap() { tone(620, 0, .05, 'triangle', .06); },
-      crack() { [0, .05, .11, .16].forEach((t, i) => noise(t, .05, 2400 + i * 450, .5, 3)); },
+      lockin() { shell(0, .45); },                                           // placing your answer
+      crack() { shell(0, .7); },
+      bigcrack() { shell(0, 1); shell(.16, .8); },
+      plop() { tone(210, 0, .09, 'sine', .14, 120); noise(0, .025, 700, .25, 1.5); },   // egg settles on the plank
+      tock(n) { tone(n <= 1 ? 1180 : 880, 0, .07, 'square', .045); },        // last 5 seconds
+      buzz() { tone(150, 0, .32, 'sawtooth', .07, 110); },                   // time's up
+      whoosh() { noise(0, .22, 900, .14, .6, 'bandpass', 1.2); },             // new object slides in
+      coin(n) { tone(900 + n * 8, 0, .04, 'square', .025); },                // points counting up
+      good() { [659.3, 987.8].forEach((f, i) => tone(f, i * .08, .22, 'sine', .08)); },
+      meh() { [523.3, 493.9].forEach((f, i) => tone(f, i * .12, .2, 'triangle', .07)); },
       chime() { [880, 1108.7, 1318.5, 1760].forEach((f, i) => tone(f, i * .09, .38, 'sine', .08)); },
       chirp() { [0, .2, .42].forEach(t => tone(2300, t, .09, 'sine', .07, 3500)); },
       bonk() { tone(230, 0, .2, 'triangle', .14, 110); },
+      sad() { [392, 370, 349.2, 311.1].forEach((f, i) => tone(f, i * .2, i === 3 ? .5 : .2, 'triangle', .07, i === 3 ? 280 : 0)); },
     };
     return {
-      play(n) { try { if (fx[n]) fx[n](); } catch (e) { } },
+      play(n, a) { try { if (fx[n]) fx[n](a); } catch (e) { } },
       unlock() { ac(); },
       get on() { return on; },
       toggle() { on = !on; store.set('egg-sound', on); if (on) ac(); return on; },
@@ -229,7 +252,7 @@
 
   // ======================= PLAY =======================
   const egg = $('egg'), track = $('track'), beam = $('beam'), scaleEl = $('scale');
-  let cur = null, sc = null, pos = .5, locked = false, raf = 0, dragging = false, grab = 0, lastX = 0, leanT = 0, lastTick = -1, lastSave = 0;
+  let lastTock = -1, cur = null, sc = null, pos = .5, locked = false, raf = 0, dragging = false, grab = 0, lastX = 0, leanT = 0, lastTick = -1, lastSave = 0;
 
   function pipSVG() { return '<svg class="pip" viewBox="0 0 40 50"><path d="M20 3 C31 3 37 20 37 30 C37 42 30 47 20 47 C10 47 3 42 3 30 C3 20 9 3 20 3Z"/><path class="cr" d="M7 25 l7 4 l5 -6 l6 6 l7 -5"/></svg>'; }
   function renderHud() {
@@ -282,7 +305,7 @@
     if (!locked && !st.deadline) { st.deadline = Date.now() + G.SECS * 1000; save(); }
     setPos(st.pos == null ? .5 : st.pos, true);
     if (locked) { drawTimer(0); reveal(false); }
-    else { loop(); if (!first) Sound.play('tap'); }
+    else { lastTock = -1; loop(); Sound.play('whoosh'); }
   }
 
   // ---- timer (deadline-based: survives refresh, tab switches, backgrounding) ----
@@ -299,6 +322,7 @@
       if (locked || screen !== 'play') return;
       const left = S.rounds[S.i].deadline - Date.now();
       drawTimer(left);
+      const sl = Math.ceil(left / 1000); if (sl <= 5 && sl >= 1 && sl !== lastTock) { lastTock = sl; Sound.play('tock', sl); }
       if (left <= 0) { submit(true); return; }
       raf = requestAnimationFrame(step);
     };
@@ -364,7 +388,7 @@
     if (!dragging) return;
     dragging = false; scaleEl.classList.remove('dragging');
     egg.style.setProperty('--lean', '0deg');
-    if (!locked) { setMood('idle'); egg.classList.remove('wobble'); void egg.offsetWidth; egg.classList.add('wobble'); save(); }
+    if (!locked) { setMood('idle'); egg.classList.remove('wobble'); void egg.offsetWidth; egg.classList.add('wobble'); save(); Sound.play('plop'); }
   };
   scaleEl.addEventListener('pointerup', endDrag);
   scaleEl.addEventListener('pointercancel', endDrag);
@@ -391,7 +415,8 @@
     st.pos = pos; st.guessG = G.guessAt(sc, pos); st.pts = G.scoreFor(sc, st.guessG, cur.g); st.auto = !!auto; st.at = Date.now();
     save(); pushSync();
     $('lock').disabled = true;
-    Sound.play('click');
+    if (auto) Sound.play('buzz');
+    Sound.play('lockin');
     if (auto) toast('⏰ Time’s up! We locked in where your egg was.');
     reveal(true);
   }
@@ -433,9 +458,15 @@
     if (anim) {
       countUp($('plus'), 0, st.pts, '+', ' PTS');
       countUp($('pts'), before, before + st.pts, '', ' PTS');
-      if (st.pts >= 50) { Sound.play('crack'); }
-      if (st.pts >= 95) setTimeout(() => Sound.play('chime'), 260);
-      if (st.pts < 25) Sound.play('bonk');
+      // the answer flag drops in, then the verdict sound, then the points tick up
+      const at = (ms, n, a) => setTimeout(() => { if (screen === 'play') Sound.play(n, a); }, ms);
+      if (st.pts >= 95) { at(250, 'bigcrack'); at(480, 'chime'); }
+      else if (st.pts >= 70) { at(250, 'crack'); at(420, 'good'); }
+      else if (st.pts >= 50) { at(250, 'crack'); }
+      else if (st.pts >= 25) { at(250, 'meh'); }
+      else if (st.pts > 0) { at(250, 'bonk'); }
+      else { at(250, 'sad'); }
+      for (let k = 0, n = Math.min(8, Math.ceil(st.pts / 13)); k < n; k++) at(150 + k * 80, 'coin', k);
       const mini = document.querySelector('.minegg');
       if (st.pts >= 50 && mini && !reduced()) { mini.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }], { duration: 500 }); }
       setTimeout(() => { if (screen === 'play') $('next').focus({ preventScroll: true }); }, 400);
@@ -520,11 +551,11 @@
     for (let k = 1; k <= steps; k++) {
       await sleep(k === 1 ? 450 : 520);
       setCracks(Math.round(total * k / steps));
-      wobbleEgg(.4 + k * .2); chips(.2 + k * .15); Sound.play('crack'); scatter(.3);
+      wobbleEgg(.4 + k * .2); chips(.2 + k * .15); Sound.play('lockin'); scatter(.3);
     }
     await sleep(600);
     setEgg(total, true);
-    if (final >= 5) { Sound.play('chirp'); chips(1); scatter(.8); if (final >= 6) setTimeout(() => Sound.play('chime'), 500); }
+    if (final >= 5) { Sound.play('bigcrack'); setTimeout(() => Sound.play('chirp'), 250); chips(1); scatter(.8); if (final >= 6) setTimeout(() => Sound.play('chime'), 500); }
   }
   let board = null;
   // top 10 finished eggs today (+ you, if you're further down)
@@ -593,6 +624,7 @@
     loadBoard(totalOf(S));
   });
   $('share').addEventListener('click', async () => {
+    Sound.play('tap');
     const txt = G.shareText(S.day, S.rounds.map(r => r.pts || 0), SITE);
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     if (navigator.share && coarse) {
@@ -629,7 +661,7 @@
 
   $('back').addEventListener('click', () => { clearInterval(cdTimer); show('home'); renderHome(); });
   $('go').addEventListener('click', () => {
-    Sound.unlock();
+    Sound.unlock(); Sound.play('crack');
     today = G.dayKey();
     S = loadState();
     if ((S && S.finished) || (!S && hist[today] && hist[today].done)) {
