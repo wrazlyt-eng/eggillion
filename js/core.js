@@ -94,7 +94,8 @@
     return days;
   }
   // Hand-picked days (round ids). These replace that day's normal pick.
-  const PICKS = { '2026-12-01': ['krispy-kreme', 'wienermobile', 'lego-brick', 'emmy', 'zamboni', 'crunchwrap'] };
+  const PICKS = { '2026-12-01': ['krispy-kreme', 'wienermobile', 'lego-brick', 'emmy', 'zamboni', 'crunchwrap'],
+    '2026-12-02': ['heisman', 'twinkie', 'hubble', 'peeps-chick', 'peloton-bike', 'lunar-rover'] };
   function roundsFor(key) {
     if (PICKS[key]) return PICKS[key].map(id => C.ROUNDS.find(r => r.id === id));
     const cy = cycleFor(key);
@@ -108,18 +109,50 @@
   // but points are still judged against the old, shorter gap — so the plank is longer and misses cost more.
   const LONG_FROM = '2026-12-01';
   const REF_ORDER = Object.keys(C.REFS).sort((a, b) => C.REFS[a].g - C.REFS[b].g);
+  // From Day #2 (relaunched Dec 2) the ends are SPREAD: each day the real answer is placed at a random
+  // spot between 10% and 90% of the plank (seeded per day + object), and the ends are built from
+  // 1–5 of a reference object. Points are judged by how far off you are compared to the real weight
+  // (25% off or more = 0), so the plank's length doesn't change the difficulty.
+  const SPREAD_FROM = '2026-12-02', TOL = 0.25;
+  const ENDS = []; REF_ORDER.forEach(k => { for (let m = 1; m <= 5; m++) ENDS.push({ k, m, g: C.REFS[k].g * m }); });
+  const endRef = e => e.m === 1 ? C.REFS[e.k] : { ...C.REFS[e.k], name: C.REFS[e.k].name + ' ×' + e.m, g: e.g, mult: e.m };
+  const spreadCache = new Map();
+  function spreadEnds(round, day) {
+    const ck = day + '|' + round.id; if (spreadCache.has(ck)) return spreadCache.get(ck);
+    const g = round.g, t = 0.1 + 0.8 * rng('eggillion-spread-' + day + '-' + round.id)();
+    let best = null;
+    for (const a of ENDS) {
+      if (a.g >= g || a.g < 0.02 * g) continue;
+      for (const b of ENDS) {
+        if (b.g <= g || (a.k === b.k && a.m >= b.m)) continue;
+        const len = b.g - a.g; if (len < 0.6 * g || len > 5 * g) continue;
+        const p = (g - a.g) / len;
+        if (p < 0.06 || p > 0.94) continue;
+        const cost = Math.abs(p - t) + 0.04 * Math.abs(Math.log(len / (1.6 * g))) + 0.012 * (a.m + b.m - 2);
+        if (!best || cost < best.cost) best = { cost, a, b, t, p };
+      }
+    }
+    spreadCache.set(ck, best); return best;
+  }
   function scaleFor(round, day) {
-    const long = (day || dayKey()) >= LONG_FROM;
-    let lk = round.left, rk = round.right;
-    if (long) { const i = REF_ORDER.indexOf(lk), j = REF_ORDER.indexOf(rk); if (i > 0) lk = REF_ORDER[i - 1]; if (j >= 0 && j < REF_ORDER.length - 1) rk = REF_ORDER[j + 1]; }
-    const L = C.REFS[lk], R = C.REFS[rk], u = C.UNITS[round.unit];
-    const span = C.REFS[round.right].g - C.REFS[round.left].g; // scoring distance (the original, shorter seesaw)
+    day = day || dayKey();
+    const long = day >= LONG_FROM, spread = day >= SPREAD_FROM;
+    const u = C.UNITS[round.unit];
+    let L, R, span;
+    const sp = spread ? spreadEnds(round, day) : null;
+    if (sp) { L = endRef(sp.a); R = endRef(sp.b); span = 2 * TOL * round.g; }
+    else {
+      let lk = round.left, rk = round.right;
+      if (long) { const i = REF_ORDER.indexOf(lk), j = REF_ORDER.indexOf(rk); if (i > 0) lk = REF_ORDER[i - 1]; if (j >= 0 && j < REF_ORDER.length - 1) rk = REF_ORDER[j + 1]; }
+      L = C.REFS[lk]; R = C.REFS[rk];
+      span = C.REFS[round.right].g - C.REFS[round.left].g; // scoring distance (the original, shorter seesaw)
+    }
     const min = L.g, max = R.g, range = (max - min) / u.per;
     // fewest decimals that give ~100+ steps across the plank AND can show the true answer
     // closely enough to score a perfect 100
     let dec = Math.max(0, Math.min(2, Math.ceil(-Math.log10(range / 100))));
     while (dec < 3 && Math.abs(round10(round.g / u.per, dec) - round.g / u.per) > (span / u.per) * 0.002) dec++;
-    return { min, max, per: u.per, unit: u.label, dec, L, R, span, long };
+    return { min, max, per: u.per, unit: u.label, dec, L, R, span, long, spread: !!sp };
   }
   function round10(v, dec) { const f = Math.pow(10, dec); return Math.round(v * f) / f; }
   const _unused_round10 = (v, dec) => { const f = Math.pow(10, dec); return Math.round(v * f) / f; };
@@ -179,7 +212,7 @@
       pts.map(p => `${p >= 95 ? '🐣' : '🥚'} ${p}`).join('\n') + `\n\nCan you beat my weight?\n${url}`;
   }
 
-  const api = { PREVIEW, LONG_FROM, TZ, EPOCH, N, SECS, MAX, HATCH_AT, dayKey, addDays, dayNum, msToNextDay, rng, shuffle, poolAt, cycleFor, roundsFor, scaleFor, fmt, guessAt, posOf, scoreFor, offBy, verdict, rank, eggStage, shareText, round10 };
+  const api = { PREVIEW, LONG_FROM, SPREAD_FROM, TZ, EPOCH, N, SECS, MAX, HATCH_AT, dayKey, addDays, dayNum, msToNextDay, rng, shuffle, poolAt, cycleFor, roundsFor, scaleFor, fmt, guessAt, posOf, scoreFor, offBy, verdict, rank, eggStage, shareText, round10 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EGG_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

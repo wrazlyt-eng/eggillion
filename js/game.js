@@ -99,12 +99,13 @@
   try { if (!G.PREVIEW && window.supabase && CFG.url && CFG.anonKey) SB = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }); } catch (e) { SB = null; }
 
   // ======================= STATE =======================
-  const KEY = 'egg-weigh-v2' + (G.PREVIEW ? '-preview' : ''), HKEY = 'egg-weigh-hist' + (G.PREVIEW ? '-preview' : '');
+  const KEY = 'egg-weigh-v3' + (G.PREVIEW ? '-preview' : ''), HKEY = 'egg-weigh-hist' + (G.PREVIEW ? '-preview' : '');
   let today = G.dayKey();
   let hist = store.get(HKEY) || {};
-  // Relaunch (Dec 1 evening): a Dec 1 game played on the old set counts as the pre-launch day, so everyone can play the new set today
-  (function () { const d = '2026-12-01', h = hist[d]; if (!h || G.PREVIEW) return; const ids = G.roundsFor(d).map(r => r.id);
-    if (!(Array.isArray(h.ids) && h.ids.join() === ids.join())) { if (!hist['2026-11-30']) hist['2026-11-30'] = h; delete hist[d]; store.set(HKEY, hist); } })();
+  // Relaunches (Dec 1 evening, Dec 2 morning): a game played on an older set for that day is archived
+  // (under the day before Day #1) so everyone can play the new set
+  ['2026-12-01', '2026-12-02'].forEach(d => { const h = hist[d]; if (!h || G.PREVIEW) return; const ids = G.roundsFor(d).map(r => r.id);
+    if (!(Array.isArray(h.ids) && h.ids.join() === ids.join())) { const k = d === '2026-12-01' ? '2026-11-30' : '2026-11-29'; if (!hist[k]) hist[k] = h; delete hist[d]; store.set(HKEY, hist); } });
   let S = null; // today's game state
   const save = () => store.set(KEY, S);
   function freshState(day) {
@@ -113,7 +114,7 @@
   }
   function loadState() {
     const s = store.get(KEY);
-    if (s && s.v === 1 && s.day === today && Array.isArray(s.ids) && s.ids.length === G.N && s.ids.every(id => BY_ID[id]) && Array.isArray(s.rounds)) return s;
+    if (s && s.v === 1 && s.day === today && Array.isArray(s.ids) && s.ids.length === G.N && s.ids.every(id => BY_ID[id]) && s.ids.join() === G.roundsFor(today).map(r => r.id).join() && Array.isArray(s.rounds)) return s;
     if (s && s.day && s.day !== today && Array.isArray(s.rounds) && !s.finished) {
       // an unfinished game from an earlier day: keep what was scored in the history, then let it go
       const pts = s.rounds.map(r => r.pts).filter(p => p != null);

@@ -135,6 +135,13 @@
     r('boeing-747-8', 'vehicles', 'A Boeing 747-8', 'Fully loaded at max takeoff weight', 987000 * LB, 'tons', 'jumbojet', 'semi', 'watertower', 'Boeing 747-8 airport planning: MTOW 987,000 lb', 2),
     r('iss', 'space', 'The International Space Station', 'The whole station, as built', 419725 * KG, 'tons', 'iss', 'semi', 'watertower', 'NASA: 419,725 kg (925,335 lb)', 2),
     r('record-hailstone', 'nature', 'The biggest U.S. hailstone ever', 'The record stone from Vivian, South Dakota (2010)', 1.9375 * LB, 'oz', 'hailstone', 'butterstick', 'flour5', 'NOAA/NWS: 1.9375 lb (record, Vivian, SD)', 3),
+    // ---- Day #2 relaunch set (Dec 2) ----
+    r('twinkie', 'food', 'A Hostess Twinkie', 'One golden sponge cake, creamy filling and all', 38.5, 'g', 'twinkie', 'aa', 'butterstick', 'Hostess label: 2 cakes = 77 g', 2, '2026-12-02'),
+    r('peeps-chick', 'food', 'One Peeps marshmallow chick', 'Just one chick from the pack', 8.4, 'g', 'peep', 'nickel', 'halfdollar', 'Peeps label: 5 chicks = 42 g', 3, '2026-12-02'),
+    r('heisman', 'landmarks', 'The Heisman Trophy', 'The bronze stiff-arm statue for college football’s best player', 45 * LB, 'lb', 'heisman', 'kettlebell35', 'dogfood50', 'Heisman Trophy Trust: the completed sculpture weighs 45 lb', 2, '2026-12-02'),
+    r('peloton-bike', 'household', 'A Peloton Bike', 'The original Peloton exercise bike, screen included', 135 * LB, 'lb', 'peloton', 'kettlebell35', 'drum55', 'Peloton specs: 135 lb', 2, '2026-12-02'),
+    r('lunar-rover', 'space', 'The Apollo moon buggy', 'NASA’s Lunar Roving Vehicle, weighed on Earth', 462 * LB, 'lb', 'moonbuggy', 'cement94', 'tank100', 'NASA (Apollo Expeditions to the Moon, SP-350): 462 lb', 3, '2026-12-02'),
+    r('hubble', 'space', 'The Hubble Space Telescope', 'As launched in 1990, the size of a school bus', 24490 * LB, 'tons', 'hubble', 'tank1000', 'semi', 'NASA: launch mass 11,110 kg (24,490 lb)', 2, '2026-12-02'),
   ];
 
   // Ideas we could not confidently verify yet. NEVER scheduled.
@@ -142,7 +149,6 @@
     { id: 'statue-of-liberty', name: 'The Statue of Liberty', status: 'draft', note: 'NPS pages disagree (225 tons vs. ~440,000 lb framework figure). Needs one authoritative total.' },
     { id: 'heisman-trophy', name: 'The Heisman Trophy', status: 'draft', note: 'Heisman.com trivia says 25 lb; several outlets say 45 lb.' },
     { id: 'eiffel-tower', name: 'The Eiffel Tower', status: 'draft', note: '10,100 t (official site) — needs a sensible heavy reference object.' },
-    { id: 'hubble', name: 'The Hubble Space Telescope', status: 'draft', note: 'NASA figures vary (24,500 lb at launch vs. later figures).' },
     { id: 'saturn-v', name: 'A Saturn V rocket at launch', status: 'draft', note: 'NASA figures vary (6.2–6.5 million lb).' },
     { id: 'newborn-elephant', name: 'A newborn African elephant', status: 'draft', note: 'Zoo sources give different ranges.' },
     { id: 'ostrich-egg', name: 'An ostrich egg', status: 'draft', note: 'Sources vary 1.2–1.9 kg.' },
@@ -152,7 +158,6 @@
     { id: 'grand-piano', name: 'A concert grand piano', status: 'draft', note: 'Need manufacturer spec (e.g. Steinway Model D).' },
     { id: 'school-bus', name: 'A full-size school bus', status: 'draft', note: 'Varies widely by model; needs a specific model spec.' },
     { id: 'billiard-ball', name: 'A pool ball', status: 'draft', note: 'WPA 5.5–6 oz — duplicates hockey puck range; hold for variety.' },
-    { id: 'twinkie', name: 'One Twinkie', status: 'draft', note: 'Need current label photo/source.' },
   ];
 
   const UNITS = {

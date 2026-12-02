@@ -69,6 +69,21 @@ C.ROUNDS.pop();
 const s = G.shareText('2026-12-24', [92, 87, 100, 76, 82, 50], 'https://eggillion.netlify.app');
 ok(s.startsWith('EGGILLION #24') && s.includes('487/600 — Egg-spert') && s.includes('🐣 100') && !/lb|oz/.test(s), 'share text');
 
+// ---- spread seesaw (from Dec 2): answers land all over the plank, perfect 100 always reachable
+{
+  const days = Array.from({ length: 30 }, (_, k) => G.addDays(G.SPREAD_FROM, k));
+  const bins = Array(10).fill(0); let mid = 0, n = 0;
+  for (const r of C.ROUNDS.filter(r => r.status === 'verified')) for (const d of days) {
+    const sc = G.scaleFor(r, d); ok(sc.spread, `${r.id} ${d}: spread ends found`);
+    const p = G.posOf(sc, r.g); bins[Math.min(9, Math.floor(p * 10))]++;
+    ok(p > 0.04 && p < 0.96, `${r.id} ${d}: answer too close to an end (${p})`);
+    ok(G.scoreFor(sc, G.guessAt(sc, p), r.g) === 100, `${r.id} ${d}: perfect 100 reachable`);
+    mid += G.scoreFor(sc, G.guessAt(sc, .5), r.g); n++;
+  }
+  ok(bins[1] + bins[2] + bins[3] + bins[4] > n * 0.3 && bins[5] + bins[6] + bins[7] + bins[8] > n * 0.3, 'answers land on both halves: ' + bins.join(' '));
+  ok(mid / n < 30, 'spread seesaw: parking in the middle averages under 30 (' + (mid / n).toFixed(1) + ')');
+  ok(G.roundsFor('2026-12-02').every(Boolean), 'Dec 2 picks all exist');
+}
 console.log(`${verified.length} verified rounds (${cycleLen} days per cycle), ${C.DRAFT_ROUNDS.length} drafts`);
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
