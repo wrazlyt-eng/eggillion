@@ -73,10 +73,10 @@
 
   // ======================= SUPABASE (optional, never blocks play) =======================
   let SB = null;
-  try { if (window.supabase && CFG.url && CFG.anonKey) SB = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }); } catch (e) { SB = null; }
+  try { if (!G.PREVIEW && window.supabase && CFG.url && CFG.anonKey) SB = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }); } catch (e) { SB = null; }
 
   // ======================= STATE =======================
-  const KEY = 'egg-weigh-v1', HKEY = 'egg-weigh-hist';
+  const KEY = 'egg-weigh-v1' + (G.PREVIEW ? '-preview' : ''), HKEY = 'egg-weigh-hist' + (G.PREVIEW ? '-preview' : '');
   let today = G.dayKey();
   let hist = store.get(HKEY) || {};
   let S = null; // today's game state

@@ -7,7 +7,9 @@
 
   // ---------- dates (always Eastern, never the device timezone) ----------
   const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
-  function dayKey(date) { return dayFmt.format(date || new Date()); }
+  // Preview: ?preview=YYYY-MM-DD plays that day's game now (nothing is saved to the leaderboard)
+  const PREVIEW = (() => { try { const m = /[?&]preview=(\d{4}-\d{2}-\d{2})/.exec(root.location ? root.location.search : ''); return m ? m[1] : null; } catch (e) { return null; } })();
+  function dayKey(date) { return (!date && PREVIEW) ? PREVIEW : dayFmt.format(date || new Date()); }
   function addDays(key, n) { const d = new Date(key + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function dayNum(key) { return Math.round((Date.parse(key + 'T00:00:00Z') - Date.parse(EPOCH + 'T00:00:00Z')) / 864e5) + 1; }
   function msToNextDay(now) {
@@ -177,7 +179,7 @@
       pts.map(p => `${p >= 95 ? '🐣' : '🥚'} ${p}`).join('\n') + `\n\nCan you beat my weight?\n${url}`;
   }
 
-  const api = { LONG_FROM, TZ, EPOCH, N, SECS, MAX, HATCH_AT, dayKey, addDays, dayNum, msToNextDay, rng, shuffle, poolAt, cycleFor, roundsFor, scaleFor, fmt, guessAt, posOf, scoreFor, offBy, verdict, rank, eggStage, shareText, round10 };
+  const api = { PREVIEW, LONG_FROM, TZ, EPOCH, N, SECS, MAX, HATCH_AT, dayKey, addDays, dayNum, msToNextDay, rng, shuffle, poolAt, cycleFor, roundsFor, scaleFor, fmt, guessAt, posOf, scoreFor, offBy, verdict, rank, eggStage, shareText, round10 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EGG_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
