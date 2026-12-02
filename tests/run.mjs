@@ -72,3 +72,15 @@ ok(s.startsWith('EGGILLION #24') && s.includes('487/600 — Egg-spert') && s.inc
 console.log(`${verified.length} verified rounds (${cycleLen} days per cycle), ${C.DRAFT_ROUNDS.length} drafts`);
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
+
+// ---- longer seesaw (from Day #2): every answer still reachable for a perfect 100, and parking in the middle scores poorly
+{
+  let mid = 0, n = 0;
+  for (const r of C.ROUNDS.filter(r => r.status === 'verified')) {
+    const sc = G.scaleFor(r, G.LONG_FROM), best = G.guessAt(sc, G.posOf(sc, r.g));
+    ok(G.scoreFor(sc, best, r.g) === 100, `${r.id}: long seesaw best guess scores ${G.scoreFor(sc, best, r.g)}`);
+    const p = G.posOf(sc, r.g); ok(p > 0.02 && p < 0.98, `${r.id}: answer sits at the very end of the long seesaw`);
+    mid += G.scoreFor(sc, G.guessAt(sc, .5), r.g); n++;
+  }
+  ok(mid / n < 30, 'long seesaw: guessing the middle should average under 30');
+}

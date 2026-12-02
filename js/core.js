@@ -99,14 +99,22 @@
   }
 
   // ---------- scale, units, precision ----------
-  function scaleFor(round) {
-    const L = C.REFS[round.left], R = C.REFS[round.right], u = C.UNITS[round.unit];
+  // From Day #2 the seesaw is LONGER: each end moves out to the next lighter/heavier reference object,
+  // but points are still judged against the old, shorter gap — so the plank is longer and misses cost more.
+  const LONG_FROM = '2026-12-02';
+  const REF_ORDER = Object.keys(C.REFS).sort((a, b) => C.REFS[a].g - C.REFS[b].g);
+  function scaleFor(round, day) {
+    const long = (day || dayKey()) >= LONG_FROM;
+    let lk = round.left, rk = round.right;
+    if (long) { const i = REF_ORDER.indexOf(lk), j = REF_ORDER.indexOf(rk); if (i > 0) lk = REF_ORDER[i - 1]; if (j >= 0 && j < REF_ORDER.length - 1) rk = REF_ORDER[j + 1]; }
+    const L = C.REFS[lk], R = C.REFS[rk], u = C.UNITS[round.unit];
+    const span = C.REFS[round.right].g - C.REFS[round.left].g; // scoring distance (the original, shorter seesaw)
     const min = L.g, max = R.g, range = (max - min) / u.per;
     // fewest decimals that give ~100+ steps across the plank AND can show the true answer
     // closely enough to score a perfect 100
     let dec = Math.max(0, Math.min(2, Math.ceil(-Math.log10(range / 100))));
-    while (dec < 3 && Math.abs(round10(round.g / u.per, dec) - round.g / u.per) > range * 0.002) dec++;
-    return { min, max, per: u.per, unit: u.label, dec, L, R };
+    while (dec < 3 && Math.abs(round10(round.g / u.per, dec) - round.g / u.per) > (span / u.per) * 0.002) dec++;
+    return { min, max, per: u.per, unit: u.label, dec, L, R, span, long };
   }
   function round10(v, dec) { const f = Math.pow(10, dec); return Math.round(v * f) / f; }
   const _unused_round10 = (v, dec) => { const f = Math.pow(10, dec); return Math.round(v * f) / f; };
@@ -123,7 +131,7 @@
   }
   const posOf = (sc, grams) => (grams - sc.min) / (sc.max - sc.min);
   function scoreFor(sc, guessG, actualG) {
-    const ne = Math.abs(guessG - actualG) / (sc.max - sc.min);
+    const ne = Math.abs(guessG - actualG) / (sc.span || (sc.max - sc.min));
     return Math.max(0, Math.min(100, Math.round(100 * Math.max(0, 1 - 2 * ne))));
   }
   function offBy(sc, guessG, actualG) { // difference of the two displayed numbers
@@ -166,7 +174,7 @@
       pts.map(p => `${p >= 95 ? '🐣' : '🥚'} ${p}`).join('\n') + `\n\nCan you beat my weight?\n${url}`;
   }
 
-  const api = { TZ, EPOCH, N, SECS, MAX, HATCH_AT, dayKey, addDays, dayNum, msToNextDay, rng, shuffle, poolAt, cycleFor, roundsFor, scaleFor, fmt, guessAt, posOf, scoreFor, offBy, verdict, rank, eggStage, shareText, round10 };
+  const api = { LONG_FROM, TZ, EPOCH, N, SECS, MAX, HATCH_AT, dayKey, addDays, dayNum, msToNextDay, rng, shuffle, poolAt, cycleFor, roundsFor, scaleFor, fmt, guessAt, posOf, scoreFor, offBy, verdict, rank, eggStage, shareText, round10 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EGG_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

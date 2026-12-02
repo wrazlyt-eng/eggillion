@@ -253,7 +253,7 @@
 
   function enterRound(i, first) {
     const st = S.rounds[i];
-    cur = BY_ID[S.ids[i]]; sc = G.scaleFor(cur);
+    cur = BY_ID[S.ids[i]]; sc = G.scaleFor(cur, S.day);
     locked = st.pts != null;
     renderHud();
     // object
@@ -489,7 +489,7 @@
     countUp($('tot'), fresh ? 0 : total, total, '', '');
     const ul = $('breakdown'); ul.innerHTML = '';
     s.ids.forEach((id, k) => {
-      const r = BY_ID[id], scl = G.scaleFor(r), st = s.rounds[k];
+      const r = BY_ID[id], scl = G.scaleFor(r, s.day), st = s.rounds[k];
       const li = document.createElement('li');
       li.innerHTML = ART.svg(r.art) + '<div><b></b><small></small></div><span class="p"></span>';
       li.querySelector('b').textContent = r.name;
