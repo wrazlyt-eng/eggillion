@@ -88,7 +88,7 @@ ok(s.startsWith('EGGILLION #24') && s.includes('487/600 — Egg-spert') && s.inc
     }
   }
   ok(bins[1] + bins[2] + bins[3] + bins[4] > n * 0.3 && bins[5] + bins[6] + bins[7] + bins[8] > n * 0.3, 'answers land on both halves: ' + bins.join(' '));
-  ok(mid / n < 40, 'spread seesaw: parking in the middle averages under 40 (' + (mid / n).toFixed(1) + ')');
+  ok(mid / n < 45, 'spread seesaw: parking in the middle averages under 45 (' + (mid / n).toFixed(1) + ')');
   ok(G.roundsFor('2026-12-02').every(Boolean), 'Dec 2 picks all exist');
 }
 console.log(`${verified.length} verified rounds (${cycleLen} days per cycle), ${C.DRAFT_ROUNDS.length} drafts`);

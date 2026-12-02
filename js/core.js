@@ -111,9 +111,10 @@
   const REF_ORDER = Object.keys(C.REFS).sort((a, b) => C.REFS[a].g - C.REFS[b].g);
   // From Day #2 (relaunched Dec 2) the ends are SPREAD: each day the real answer is placed at a random
   // spot between 10% and 90% of the plank (seeded per day + object), and the ends are built from
-  // 1–5 of a reference object. Points shrink smoothly the further off you are from the real weight
-  // (closer ALWAYS scores more): 10% off ≈ 61, 25% off ≈ 29, 50% off ≈ 8. Plank length doesn't change difficulty.
-  const SPREAD_FROM = '2026-12-02', K = 5;
+  // 1–5 of a reference object. Scoring compares guess and answer as a RATIO (so guessing double and
+  // guessing half are equally wrong), closer always scores more, and within 1% is a perfect 100:
+  // 5% off ≈ 88, 10% off ≈ 73, 25% off ≈ 30–42, 50% off ≈ 2–15. Plank length doesn't change difficulty.
+  const SPREAD_FROM = '2026-12-02', PERFECT = Math.log(1.01), SCALE = 0.25, SHAPE = 1.3;
   const ENDS = []; REF_ORDER.forEach(k => { for (let m = 1; m <= 5; m++) ENDS.push({ k, m, g: C.REFS[k].g * m }); });
   const endRef = e => e.m === 1 ? C.REFS[e.k] : { ...C.REFS[e.k], name: C.REFS[e.k].name + ' ×' + e.m, g: e.g, mult: e.m };
   const spreadCache = new Map();
@@ -169,7 +170,10 @@
   }
   const posOf = (sc, grams) => (grams - sc.min) / (sc.max - sc.min);
   function scoreFor(sc, guessG, actualG) {
-    if (sc.spread) return Math.max(0, Math.min(100, Math.round(100 * Math.exp(-K * Math.abs(guessG - actualG) / actualG))));
+    if (sc.spread) {
+      const d = Math.abs(Math.log(Math.max(guessG, 1e-9) / actualG));
+      return d <= PERFECT + 1e-12 ? 100 : Math.max(0, Math.min(99, Math.round(100 * Math.exp(-Math.pow(d / SCALE, SHAPE)))));
+    }
     const ne = Math.abs(guessG - actualG) / (sc.span || (sc.max - sc.min));
     return Math.max(0, Math.min(100, Math.round(100 * Math.max(0, 1 - 2 * ne))));
   }

@@ -114,7 +114,7 @@
   }
   function loadState() {
     const s = store.get(KEY);
-    if (s && s.v === 1 && s.day === today && Array.isArray(s.ids) && s.ids.length === G.N && s.ids.every(id => BY_ID[id]) && s.ids.join() === G.roundsFor(today).map(r => r.id).join() && Array.isArray(s.rounds)) return s;
+    if (s && s.v === 1 && s.day === today && Array.isArray(s.ids) && s.ids.length === G.N && s.ids.every(id => BY_ID[id]) && s.ids.join() === G.roundsFor(today).map(r => r.id).join() && Array.isArray(s.rounds)) { s.rounds.forEach((r, i) => { if (r.guessG != null && r.pts != null) { const rd = BY_ID[s.ids[i]]; r.pts = G.scoreFor(G.scaleFor(rd, s.day), r.guessG, rd.g); } }); return s; }
     if (s && s.day && s.day !== today && Array.isArray(s.rounds) && !s.finished) {
       // an unfinished game from an earlier day: keep what was scored in the history, then let it go
       const pts = s.rounds.map(r => r.pts).filter(p => p != null);
