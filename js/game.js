@@ -76,9 +76,12 @@
   try { if (!G.PREVIEW && window.supabase && CFG.url && CFG.anonKey) SB = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }); } catch (e) { SB = null; }
 
   // ======================= STATE =======================
-  const KEY = 'egg-weigh-v1' + (G.PREVIEW ? '-preview' : ''), HKEY = 'egg-weigh-hist' + (G.PREVIEW ? '-preview' : '');
+  const KEY = 'egg-weigh-v2' + (G.PREVIEW ? '-preview' : ''), HKEY = 'egg-weigh-hist' + (G.PREVIEW ? '-preview' : '');
   let today = G.dayKey();
   let hist = store.get(HKEY) || {};
+  // Relaunch (Dec 1 evening): a Dec 1 game played on the old set counts as the pre-launch day, so everyone can play the new set today
+  (function () { const d = '2026-12-01', h = hist[d]; if (!h || G.PREVIEW) return; const ids = G.roundsFor(d).map(r => r.id);
+    if (!(Array.isArray(h.ids) && h.ids.join() === ids.join())) { if (!hist['2026-11-30']) hist['2026-11-30'] = h; delete hist[d]; store.set(HKEY, hist); } })();
   let S = null; // today's game state
   const save = () => store.set(KEY, S);
   function freshState(day) {
