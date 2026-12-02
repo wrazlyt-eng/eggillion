@@ -77,6 +77,11 @@ window.EGG_CONFIG = {
     <div class="hero">
       <h1 class="logo">EGGILLION</h1>
       <div class="tagline">The daily weight game</div>
+      <details class="card lb home-lb" id="homeLb" open hidden>
+        <summary>Today’s leaderboard</summary>
+        <ol id="lbHome"></ol>
+        <p class="muted" id="lbHomeNote"></p>
+      </details>
       <p class="blurb">6 objects. 25 seconds each. How close can you get?</p>
       <details class="howto"><summary>How to play</summary>
         <div class="box">
@@ -93,11 +98,6 @@ window.EGG_CONFIG = {
       <button id="go" class="btn big" type="button">Crack today’s egg</button>
       <div class="meta"><span id="dayno" class="pill">DAY #1</span><span id="players" class="pill"></span></div>
       <p class="note" id="homeNote"></p>
-      <details class="card lb home-lb" id="homeLb" hidden>
-        <summary>View leaderboard</summary>
-        <ol id="lbHome"></ol>
-        <p class="muted" id="lbHomeNote"></p>
-      </details>
     </div>
     <div class="slot" id="slotHome">
       <!-- easter egg: a tiny egg hiding in the grass. Tap it. -->
@@ -193,6 +193,12 @@ window.EGG_CONFIG = {
   <!-- ================= RESULTS ================= -->
   <section id="results" class="screen" hidden>
     <h2 class="res-title" id="resTitle">EGGILLION — DAY #1</h2>
+    <details class="card lb" id="lbBox" open hidden>
+      <summary>Today’s leaderboard</summary>
+      <form class="namerow" id="nameForm" hidden><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Your name on the board" aria-label="Leaderboard name"><button class="btn" type="submit">Add me</button></form>
+      <ol id="lb"></ol>
+      <p class="muted" id="lbNote"></p>
+    </details>
     <div class="slot" id="slotResults"></div>
     <div class="card total">
       <div><span class="num" id="tot">0</span> <span class="of">/ 600</span></div>
@@ -208,12 +214,6 @@ window.EGG_CONFIG = {
       <ul class="breakdown" id="breakdown"></ul>
     </div>
     <div class="card countdown">Next egg in <b id="cd">--:--:--</b></div>
-    <details class="card lb" id="lbBox" hidden>
-      <summary>Today’s leaderboard</summary>
-      <form class="namerow" id="nameForm" hidden><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Your name on the board" aria-label="Leaderboard name"><button class="btn" type="submit">Add me</button></form>
-      <ol id="lb"></ol>
-      <p class="muted" id="lbNote"></p>
-    </details>
   </section>
 </main>
 

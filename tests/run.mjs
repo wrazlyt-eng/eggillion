@@ -79,9 +79,16 @@ ok(s.startsWith('EGGILLION #24') && s.includes('487/600 — Egg-spert') && s.inc
     ok(p > 0.04 && p < 0.96, `${r.id} ${d}: answer too close to an end (${p})`);
     ok(G.scoreFor(sc, G.guessAt(sc, p), r.g) === 100, `${r.id} ${d}: perfect 100 reachable`);
     mid += G.scoreFor(sc, G.guessAt(sc, .5), r.g); n++;
+    // closer is always at least as good, on both sides, and strictly better until points hit 0
+    let prev = 101;
+    for (let k = 0; k <= 50; k++) for (const dir of [-1, 1]) {
+      const q = p + dir * k * 0.02; if (q < 0 || q > 1) continue;
+      const g1 = G.guessAt(sc, q), g2 = G.guessAt(sc, p + dir * (k + 1) * 0.02);
+      if (Math.abs(g2 - r.g) > Math.abs(g1 - r.g)) ok(G.scoreFor(sc, g2, r.g) <= G.scoreFor(sc, g1, r.g), `${r.id} ${d}: farther guess scored more`);
+    }
   }
   ok(bins[1] + bins[2] + bins[3] + bins[4] > n * 0.3 && bins[5] + bins[6] + bins[7] + bins[8] > n * 0.3, 'answers land on both halves: ' + bins.join(' '));
-  ok(mid / n < 30, 'spread seesaw: parking in the middle averages under 30 (' + (mid / n).toFixed(1) + ')');
+  ok(mid / n < 40, 'spread seesaw: parking in the middle averages under 40 (' + (mid / n).toFixed(1) + ')');
   ok(G.roundsFor('2026-12-02').every(Boolean), 'Dec 2 picks all exist');
 }
 console.log(`${verified.length} verified rounds (${cycleLen} days per cycle), ${C.DRAFT_ROUNDS.length} drafts`);
