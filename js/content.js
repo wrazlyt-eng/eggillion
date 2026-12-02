@@ -68,6 +68,14 @@
     r('softball', 'sports', 'A fastpitch softball', 'A regulation 12-inch ball', 6.625 * OZ, 'oz', 'softball', 'butterstick', 'butterlb', 'USA Softball rules: 6¼–7 oz (midpoint)', 2),
     r('lacrosse-ball', 'sports', 'A lacrosse ball', 'A regulation solid rubber ball', 144.5, 'oz', 'lacrosse', 'golfball', 'butterlb', 'NCAA/NFHS rules: 140–149 g (midpoint)', 3),
 
+    // ---- Day #2 hand-picked set (fun & niche) ----
+    r('wienermobile', 'vehicles', 'The Oscar Mayer Wienermobile', 'The 27-foot hot dog on wheels', 14050 * LB, 'lb', 'wienermobile', 'tank1000', 'tank3000', 'Oscar Mayer spokesperson via Advertising Week / Platte County Landmark: 14,050 lb', 2, '2026-12-02'),
+    r('zamboni', 'sports', 'A Zamboni, full of water', 'A ZX5 Pro ice resurfacer, tanks filled', 9120 * LB, 'lb', 'zamboni', 'm3water', 'tank3000', 'Zamboni ZX5 Pro spec sheet: 9,120 lb with water', 2, '2026-12-02'),
+    r('crunchwrap', 'food', 'A Taco Bell Crunchwrap Supreme', 'One, straight off the menu', 254, 'g', 'crunchwrap', 'butterstick', 'butterlb', 'Taco Bell nutrition info: serving size 254 g', 2, '2026-12-02'),
+    r('krispy-kreme', 'food', 'A Krispy Kreme Original Glazed', 'One classic glazed doughnut', 49, 'g', 'donut', 'aa', 'butterstick', 'Krispy Kreme nutrition label: 1 doughnut (49 g)', 2, '2026-12-02'),
+    r('emmy', 'landmarks', 'An Emmy statuette', 'The Primetime Emmy Award', 6.75 * LB, 'lb', 'emmy', 'flour5', 'dumbbell10', 'Television Academy: 6 pounds, 12 ounces', 2, '2026-12-02'),
+    r('lego-brick', 'household', 'A LEGO 2×4 brick', 'The classic 8-stud brick', 2.3, 'g', 'lego', 'dollarbill', 'nickel', 'LEGO 2×4 brick (part 3001): about 2.3 g of ABS plastic', 3, '2026-12-02'),
+
     // ---- famous objects & landmarks ----
     r('stanley-cup', 'landmarks', 'The Stanley Cup', 'The NHL championship trophy', 34.5 * LB, 'lb', 'stanleycup', 'dumbbell10', 'dogfood50', 'Hockey Hall of Fame: 34.5 lb (15.56 kg)', 2),
     r('lombardi-trophy', 'landmarks', 'The Vince Lombardi Trophy', 'The sterling silver Super Bowl trophy', 7 * LB, 'lb', 'lombardi', 'butterlb', 'dumbbell20', 'Tiffany & Co. via SI/NBC: about 7 lb', 2),

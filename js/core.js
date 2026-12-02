@@ -91,7 +91,10 @@
     }
     return days;
   }
+  // Hand-picked days (round ids). These replace that day's normal pick.
+  const PICKS = { '2026-12-02': ['krispy-kreme', 'wienermobile', 'lego-brick', 'emmy', 'zamboni', 'crunchwrap'] };
   function roundsFor(key) {
+    if (PICKS[key]) return PICKS[key].map(id => C.ROUNDS.find(r => r.id === id));
     const cy = cycleFor(key);
     const days = buildCycle(cy);
     const idx = Math.round((Date.parse((key < EPOCH ? EPOCH : key) + 'T00:00:00Z') - Date.parse(cy.start + 'T00:00:00Z')) / 864e5);
